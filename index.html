@@ -358,7 +358,14 @@ a.cl-row:hover{border-color:var(--hazard)}
 .cl-sum b{color:var(--ink)}
 .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px}
 .cl-card{background:var(--steel-2);border:1px solid var(--line);border-radius:12px;padding:12px}
-.cl-ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cl-ch{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:var(--ink);text-decoration:none;min-height:44px}
+.cl-ch span{flex:1}
+.cl-ch i{font-style:normal;color:var(--ink-3)}
+a.cl-ch:hover b{color:var(--hazard)}
+.cl-one{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.cl-one .ico{flex:none;background:var(--steel);border-radius:10px}
+.cl-one b{font:24px/1.2 var(--display)}
+.cl-one small{display:block;color:var(--ink-3);font-size:13px}
 .cl-ch .ico{flex:none;background:var(--steel);border-radius:8px}
 .cl-ch b{font-size:16px}
 .cl-ch small{display:block;color:var(--ink-3);font-size:12.5px}
@@ -1051,10 +1058,18 @@ function clan(view = "", id = "", sub = "") {
     const ids = Object.keys(by).sort((a, b) => by[b].length - by[a].length || clTname(a, TANK[a]).localeCompare(clTname(b, TANK[b]), "ko"));
     const none = RANKED.filter(t => !by[t.id]);
     const withT = ms.filter(m => Object.keys(m.tanks || {}).length).length;
+    if (id && by[id]) {   // 한 탱크만: 그 탱크를 가진 멤버 표(레벨·강화·트로피 높은 순)
+      const t = TANK[id], ls = by[id].sort((a, b) => b.x.lv - a.x.lv || b.x.enh - a.x.enh || b.x.tr - a.x.tr), top = ls.filter(y => y.x.lv >= 20).length;
+      body = `<p style="margin:0 0 6px"><a href="#clan/tanks">‹ 한눈에</a></p>
+        <div class="cl-one">${t ? IMG(t.imgQ, "", "ico", 'width="64" height="64"') : ""}<span><b>${clTname(id, t)}</b><small>보유 ${ls.length}명${top ? ` · 20레벨 ${top}명` : ""}</small></span></div>
+        <table class="cl-t big"><thead><tr><th>멤버</th><th>레벨</th><th>강화</th><th>트로피</th></tr></thead><tbody>${ls.map(({m, x}) =>
+          `<tr><td><a href="#clan/m/${m.id}">${esc(m.name)}</a>${clRole(m) ? ` <span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span>` : ""}</td><td>${x.lv}</td><td>${x.enh || "–"}</td><td>${x.tr.toLocaleString("ko-KR")}</td></tr>`).join("")}</tbody></table>`;
+      return clDraw(head + nav + body);
+    }
     const chip = ({m, x}) => `<a class="cl-chip${x.lv >= 20 ? " top" : ""}" href="#clan/m/${m.id}"><b>${esc(m.name)}</b><span>Lv${x.lv}${x.enh ? ` · 강화 ${x.enh}` : ""}</span></a>`;
     body = `<p class="small muted cl-sum">탱크 기록이 있는 멤버 <b>${withT}</b>/${ms.length}명 · 클랜이 가진 탱크 <b>${ids.length}</b>종${withT < ms.length ? " · 기록은 ‘멤버’에서 사진으로 넣습니다" : ""}</p>`
       + (ids.length ? `<div class="cl-grid">${ids.map(tid => { const t = TANK[tid], ls = by[tid].sort((a, b) => b.x.lv - a.x.lv || b.x.enh - a.x.enh || b.x.tr - a.x.tr), top = ls.filter(y => y.x.lv >= 20).length;
-          return `<section class="cl-card"><div class="cl-ch">${t ? IMG(t.imgQ, "", "ico", 'width="44" height="44"') : ""}<span><b>${clTname(tid, t)}</b><small>${ls.length}명${top ? ` · 20레벨 ${top}명` : ""}</small></span></div><div class="cl-chips">${ls.map(chip).join("")}</div></section>`; }).join("")}</div>`
+          return `<section class="cl-card"><a class="cl-ch" href="#clan/tanks/${tid}">${t ? IMG(t.imgQ, "", "ico", 'width="44" height="44"') : ""}<span><b>${clTname(tid, t)}</b><small>${ls.length}명${top ? ` · 20레벨 ${top}명` : ""}</small></span><i aria-hidden="true">›</i></a><div class="cl-chips">${ls.map(chip).join("")}</div></section>`; }).join("")}</div>`
         : `<p class="empty">아직 탱크 기록이 있는 멤버가 없습니다.<br>‘멤버’에서 각자 이름을 눌러 게임 탱크 화면 사진을 올리면 여기에 모입니다.</p>`)
       + (ids.length && none.length ? `<p class="small muted cl-none">아직 아무도 기록이 없는 탱크: ${none.map(t => esc(strip(tname(t)))).join(" · ")}</p>` : "");
   } else if (view === "log") {
@@ -1093,6 +1108,7 @@ async function clCrops(file) {
   const y = Math.round(H * 0.70), sh = H - y, half = Math.round(W * 0.54), k = Math.min(2, 2600 / half);
   return [jpg(0, y, half, sh, k), jpg(W - half, y, half, sh, k)];
 }
+function clDraw(html) { app.innerHTML = html; $("#clout").onclick = () => { clSaveTok(""); CL.d = null; render(); }; }
 // 사진 읽기 결과 안내(그 멤버 화면에서 한 번 보여 준다)
 function clFlash(m) {
   const f = CL.flash; if (!f || f.mid !== m.id) return "";
