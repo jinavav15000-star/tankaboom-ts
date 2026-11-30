@@ -1027,13 +1027,18 @@ function clan(view = "", id = "", sub = "") {
   app.querySelectorAll("[data-restore]").forEach(b => b.onclick = async () => { const m = CL.d.trash.find(x => x.id === b.dataset.restore);
     if (m && await clAsk({title: "이 멤버를 되돌릴까요?", body: `<b class="cl-big">${esc(m.name)}</b><br>탱크 기록도 같이 돌아옵니다.`, ok: "되돌리기"})) clDo("/api/member/restore", {id: m.id}); });
 }
-// 올리기 전에 긴 쪽 2000px JPEG로 줄인다(강화 표시 아이콘이 작아서 너무 줄이지 않음)
+// 사진 → 아래 카드 줄(아래 30%)만 잘라 좌우로 겹치게 두 조각, 각각 2배로 키워 보낸다.
+// 11-30 실측: 통째로 보내면 강화 표시(작은 로마 숫자)를 16대 중 3대 틀렸고, 이렇게 보내면 3번 모두 다 맞혔다(claude-sonnet-5).
+// 세로 사진(가로 화면이 아닌 것)은 통째로 줄여 보낸다.
 const CL_MAXPH = 4;
-async function clShrink(file) {
-  const bmp = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
-  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-  return {media_type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.88).split(",")[1]};
+async function clCrops(file) {
+  const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height;
+  const jpg = (sx, sy, sw, sh, k) => { const cv = document.createElement("canvas"); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+    const g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(bmp, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+    return {media_type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.9).split(",")[1]}; };
+  if (H >= W) return [jpg(0, 0, W, H, Math.min(1, 2000 / H))];
+  const y = Math.round(H * 0.70), sh = H - y, half = Math.round(W * 0.54), k = Math.min(2, 2600 / half);
+  return [jpg(0, y, half, sh, k), jpg(W - half, y, half, sh, k)];
 }
 function clMember(head, m) {
   const ts = clTanks(m);
@@ -1051,9 +1056,9 @@ function clMember(head, m) {
     const files = [...e.target.files].slice(0, CL_MAXPH), st = $("#clphs"); e.target.value = ""; if (!files.length) return;
     const lab = $("#clphl"); lab.classList.add("busy"); st.style.color = "var(--ink-2)";
     try {
-      st.textContent = "사진을 줄이는 중…";
-      const images = await Promise.all(files.map(clShrink));
-      st.textContent = `사진 ${images.length}장을 읽는 중… 10~40초쯤 걸립니다.`;
+      st.textContent = "사진을 준비하는 중…";
+      const images = (await Promise.all(files.map(clCrops))).flat();
+      st.textContent = `사진 ${files.length}장을 읽는 중… 10~40초쯤 걸립니다.`;
       const tanks = RANKED.map(t => [String(t.id), strip(t.name?.ko || t.name?.en || ""), strip(t.name?.en || t.name?.ko || "")]);
       const r = await clCall("/api/member/read", {id: m.id, images, tanks});
       CL.pending = {mid: m.id, ...r}; CL.d.reads_left = r.left;
