@@ -345,6 +345,15 @@ a.cl-row:hover{border-color:var(--hazard)}
 .btn.danger{background:var(--danger);color:#1c1a12}
 .btn:disabled{opacity:.45;cursor:default}
 .cl-big{font-size:19px;overflow-wrap:anywhere}
+.cl-row .cl-role{margin-left:6px}
+.cl-role.r3{background:var(--hazard);color:var(--hazard-ink);border-color:var(--hazard)}
+.cl-role.r2{border-color:var(--hazard);color:var(--hazard)}
+.cl-role.r1{border-color:var(--ok);color:var(--ok)}
+.cl-rline{margin:6px 0 0;display:flex;align-items:center;gap:10px}
+.cl-pick{display:grid;gap:6px}
+.cl-pick label{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.cl-pick label:has(input:checked){border-color:var(--hazard)}
+.cl-pick input{width:20px;height:20px;accent-color:var(--hazard)}
 .cldlg{border:1px solid var(--line);background:var(--steel-2);color:var(--ink);border-radius:12px;padding:18px;width:min(92vw,420px)}
 .cldlg::backdrop{background:rgba(8,14,20,.78)}
 .cldlg h3{font-size:18px;font-weight:700;margin-bottom:8px}
@@ -941,8 +950,28 @@ async function clCall(path, body) {
   if (!r.ok) throw new Error(j.error || `서버 오류(${r.status})`);
   return j;
 }
-const clIsAst = n => /^ast/i.test(n);   // 이름이 AST로 시작하는 멤버(대소문자 무시)를 먼저
-const clSort = ms => [...ms].sort((a, b) => (clIsAst(b.name) - clIsAst(a.name)) || a.name.localeCompare(b.name, "en", {sensitivity: "base"}));
+const clIsAst = n => /^ast/i.test(n);   // 같은 직급 안에서는 이름이 AST로 시작하는 멤버(대소문자 무시)를 먼저(따로 표시하지 않음)
+// 직급: 게임 ClanMemberType 번호와 같다(문구는 게임의 LOC_CLAN_MEMBER_TITLE_*)
+const CL_ROLES = [[3, "클럽 리더"], [2, "부리더"], [1, "시니어"], [0, "멤버"]], CL_RN = Object.fromEntries(CL_ROLES);
+const clRole = m => +m.role || 0;
+const clSort = ms => [...ms].sort((a, b) => (clRole(b) - clRole(a)) || (clIsAst(b.name) - clIsAst(a.name)) || a.name.localeCompare(b.name, "en", {sensitivity: "base"}));
+// 고르는 창: 지금 값과 다른 것을 골라야 '다음'이 켜진다
+function clPick({title, body = "", options, cur, ok = "다음"}) {
+  return new Promise(res => {
+    document.getElementById("cldlg")?.remove();
+    const dl = document.createElement("dialog"); dl.id = "cldlg"; dl.className = "cldlg"; document.body.appendChild(dl);
+    dl.innerHTML = `<form><h3>${esc(title)}</h3>${body ? `<div class="small cldbody">${body}</div>` : ""}<div class="cl-pick">${options.map(([v, l]) =>
+      `<label><input type="radio" name="clp" value="${v}" ${v === cur ? "checked" : ""}> ${esc(l)}${v === cur ? ' <span class="muted small">(지금)</span>' : ""}</label>`).join("")}</div>
+      <div class="cldb"><button type="button" class="cx-btn" data-no>취소</button><button type="submit" class="btn" id="cldok">${esc(ok)}</button></div></form>`;
+    const okb = dl.querySelector("#cldok"), val = () => dl.querySelector("input[name=clp]:checked")?.value;
+    const upd = () => { okb.disabled = val() == null || +val() === cur; }; dl.querySelectorAll("input[name=clp]").forEach(r => r.onchange = upd); upd();
+    let done = false; const fin = v => { if (done) return; done = true; if (dl.open) dl.close(); res(v); };
+    dl.querySelector("[data-no]").onclick = () => fin(null);
+    dl.querySelector("form").onsubmit = e => { e.preventDefault(); if (!okb.disabled) fin(+val()); };
+    dl.onclose = () => fin(null);
+    dl.showModal(); dl.querySelector("[data-no]").focus();
+  });
+}
 const clWhen = s => s ? new Date(s * 1000).toLocaleString("ko-KR", {month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "";
 const clTanks = m => Object.entries(m.tanks || {}).map(([id, v]) => ({id, t: TANK[id], ...v})).sort((a, b) => b.lv - a.lv || b.enh - a.enh || b.tr - a.tr);
 const clTname = (id, t) => t ? esc(strip(tname(t))) : `탱크 ${esc(id)}`;
@@ -1007,14 +1036,14 @@ function clan(view = "", id = "", sub = "") {
         <table class="cl-t"><thead><tr><th>멤버</th><th>레벨</th><th>강화</th><th>트로피</th></tr></thead><tbody>${ls.map(({m, x}) => `<tr><td><a href="#clan/m/${m.id}">${esc(m.name)}</a></td><td>${x.lv}</td><td>${x.enh ? "+" + x.enh : "–"}</td><td>${x.tr.toLocaleString("ko-KR")}</td></tr>`).join("")}</tbody></table></details>`; }).join("")
       : `<p class="empty">아직 탱크 기록이 있는 멤버가 없습니다. 멤버를 눌러 보유 탱크를 입력하세요.</p>`;
   } else if (view === "log") {
-    const tr = CL.d.trash || [], W = {add: "추가", delete: "삭제", restore: "되돌림", rename: "이름 바꿈", tanks: "탱크 정보", start: "시작", read: "사진 읽기"};
+    const tr = CL.d.trash || [], W = {add: "추가", delete: "삭제", restore: "되돌림", rename: "이름 바꿈", tanks: "탱크 정보", start: "시작", read: "사진 읽기", role: "직급"};
     body = `<h2 class="cl-h2">삭제한 멤버 ${tr.length}명</h2>` + (tr.length ? `<div class="cl-list">${[...tr].reverse().map(m => `<div class="cl-row"><span><b>${esc(m.name)}</b><small>${clWhen(m.deleted)} 삭제 · 탱크 기록 ${Object.keys(m.tanks || {}).length}대 보관</small></span><button type="button" class="cx-btn" data-restore="${esc(m.id)}">되돌리기</button></div>`).join("")}</div>` : `<p class="small muted">없습니다.</p>`)
       + `<h2 class="cl-h2">최근 기록</h2><ul class="cl-log">${(CL.d.log || []).map(l => `<li><span class="muted">${clWhen(l.at)}</span> <b>${W[l.what] || esc(l.what)}</b> ${esc(l.name)}${l.extra ? ` <span class="muted">(${l.what === "rename" ? "이전: " : ""}${esc(l.extra)})</span>` : ""}</li>`).join("")}</ul>`;
   } else {
-    const row = m => { const ts = clTanks(m); return `<a class="cl-row" href="#clan/m/${m.id}"><span><b>${esc(m.name)}</b><small>${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "탱크 기록 없음"}</small></span><i aria-hidden="true">›</i></a>`; };
-    const s = clSort(ms), a = s.filter(m => clIsAst(m.name)), o = s.filter(m => !clIsAst(m.name));
+    const row = m => { const ts = clTanks(m); return `<a class="cl-row" href="#clan/m/${m.id}"><span><b>${esc(m.name)}</b>${clRole(m) ? `<span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span>` : ""}<small>${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "탱크 기록 없음"}</small></span><i aria-hidden="true">›</i></a>`; };
+    const s = clSort(ms);
     body = `<div class="cl-bar"><span class="small muted">멤버 ${ms.length}명 · 탱크 기록 있음 ${ms.filter(m => Object.keys(m.tanks || {}).length).length}명</span><span class="row"><button type="button" class="cx-btn" id="clre">새로 고침</button><button type="button" class="btn" id="cladd">+ 멤버 추가</button></span></div>`
-      + `<h2 class="cl-h2">AST 멤버 ${a.length}명</h2><div class="cl-list">${a.map(row).join("")}</div>` + (o.length ? `<h2 class="cl-h2">그 밖의 멤버 ${o.length}명</h2><div class="cl-list">${o.map(row).join("")}</div>` : "");
+      + CL_ROLES.map(([r, nm]) => { const g = s.filter(m => clRole(m) === r); return g.length ? `<h2 class="cl-h2">${nm}${r === 3 ? "" : ` ${g.length}명`}</h2><div class="cl-list">${g.map(row).join("")}</div>` : ""; }).join("");
   }
   app.innerHTML = head + nav + body;
   $("#clout").onclick = async () => { if (await clAsk({title: "이 기기에서 나갈까요?", body: "다시 들어오려면 비밀번호를 넣어야 합니다.", ok: "나가기"})) { clSaveTok(""); CL.d = null; render(); } };
@@ -1043,6 +1072,7 @@ async function clCrops(file) {
 function clMember(head, m) {
   const ts = clTanks(m);
   app.innerHTML = head + `<p><a href="#clan">‹ 멤버 목록</a></p><h2 class="cl-name">${esc(m.name)}</h2>
+    <p class="cl-rline"><span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span> <button type="button" class="linkbtn small" id="clrole">직급 바꾸기</button></p>
     <p class="small muted">${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "아직 탱크 기록이 없습니다."}</p>
     <div class="row" style="margin:10px 0 14px"><a class="btn" href="#clan/m/${m.id}/edit">보유 탱크 입력·고치기</a><button type="button" class="cx-btn" id="clren">이름 바꾸기</button></div>
     <section class="panel cl-photo"><h3>사진으로 입력</h3>
@@ -1065,6 +1095,10 @@ function clMember(head, m) {
       location.hash = `#clan/m/${m.id}/edit`;
     } catch (er) { st.style.color = "var(--danger)"; st.textContent = er.message || "사진을 읽지 못했습니다."; lab.classList.remove("busy"); }
   });
+  $("#clrole").onclick = async () => {
+    const r = await clPick({title: "직급 바꾸기", body: `<b>${esc(m.name)}</b>의 직급을 고르세요.`, options: CL_ROLES, cur: clRole(m)}); if (r == null) return;
+    if (await clAsk({title: "직급을 바꿀까요?", body: `<b>${esc(m.name)}</b><br>${CL_RN[clRole(m)]} → <b class="cl-big">${CL_RN[r]}</b>`, ok: "바꾸기"})) clDo("/api/member/role", {id: m.id, role: r});
+  };
   $("#clren").onclick = async () => {
     const name = await clAsk({title: "이름 바꾸기", body: "게임에서 닉네임을 바꾼 경우에 씁니다. 탱크 기록은 그대로입니다.", input: {value: m.name}, ok: "다음"}); if (!name) return;
     if (await clAsk({title: "이름을 바꿀까요?", body: `${esc(m.name)}<br>→ <b class="cl-big">${esc(name)}</b>`, ok: "바꾸기"})) clDo("/api/member/rename", {id: m.id, name});
