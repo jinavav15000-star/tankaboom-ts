@@ -351,6 +351,20 @@ a.cl-row:hover{border-color:var(--hazard)}
 .cl-role.r1{border-color:var(--ok);color:var(--ok)}
 .cl-rline{margin:6px 0 0;display:flex;align-items:center;gap:10px}
 .cl-pick{display:grid;gap:6px}
+.cl-sum{margin:2px 0 12px}
+.cl-sum b{color:var(--ink)}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px}
+.cl-card{background:var(--steel-2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cl-ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cl-ch .ico{flex:none;background:var(--steel);border-radius:8px}
+.cl-ch b{font-size:16px}
+.cl-ch small{display:block;color:var(--ink-3);font-size:12.5px}
+.cl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cl-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13px;background:var(--steel)}
+.cl-chip span{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.cl-chip.top{border-color:var(--hazard)}
+.cl-chip.top span{color:var(--hazard);font-weight:700}
+.cl-none{margin-top:14px;line-height:1.7}
 .cl-pick label{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .cl-pick label:has(input:checked){border-color:var(--hazard)}
 .cl-pick input{width:20px;height:20px;accent-color:var(--hazard)}
@@ -1024,25 +1038,32 @@ function clan(view = "", id = "", sub = "") {
   }
   const ms = CL.d.members, find = x => ms.find(m => m.id === x);
   if (view === "m" && find(id)) return sub === "edit" ? clEdit(head, find(id)) : clMember(head, find(id));
-  const tabs = [["", "멤버"], ["tanks", "탱크별"], ["log", "기록·삭제한 멤버"]];
+  if (view === "tanks") view = "";   // 옛 주소(탱크별) → 한눈에
+  const tabs = [["", "한눈에"], ["members", "멤버"], ["log", "기록·삭제한 멤버"]];
   const nav = `<nav class="cl-tabs" aria-label="클랜 보기">${tabs.map(([k, v]) => `<a href="#clan${k ? "/" + k : ""}" ${view === k ? 'aria-current="page"' : ""}>${v}</a>`).join("")}</nav>`;
   let body = "";
-  if (view === "tanks") {   // 탱크마다 누가 가졌는지
+  if (view === "") {   // 한눈에: 탱크마다 누가 가졌는지 이름표로(11-30 사용자: "우리 클랜이 이런 탱크를 가졌구나 한눈에")
     const by = {};
     for (const m of ms) for (const x of clTanks(m)) (by[x.id] ||= []).push({m, x});
     const ids = Object.keys(by).sort((a, b) => by[b].length - by[a].length || clTname(a, TANK[a]).localeCompare(clTname(b, TANK[b]), "ko"));
-    body = ids.length ? `<p class="small muted">보유한 멤버가 많은 탱크부터. 누르면 펼쳐집니다.</p>` + ids.map(tid => { const t = TANK[tid], ls = by[tid].sort((a, b) => b.x.lv - a.x.lv || b.x.enh - a.x.enh || b.x.tr - a.x.tr);
-      return `<details class="panel cl-tk"><summary>${t ? IMG(t.imgQ, "", "ico", 'width="40" height="40"') : ""}<span><b>${clTname(tid, t)}</b><small>보유 ${ls.length}명 · 20레벨 ${ls.filter(y => y.x.lv >= 20).length}명</small></span></summary>
-        <table class="cl-t"><thead><tr><th>멤버</th><th>레벨</th><th>강화</th><th>트로피</th></tr></thead><tbody>${ls.map(({m, x}) => `<tr><td><a href="#clan/m/${m.id}">${esc(m.name)}</a></td><td>${x.lv}</td><td>${x.enh ? "+" + x.enh : "–"}</td><td>${x.tr.toLocaleString("ko-KR")}</td></tr>`).join("")}</tbody></table></details>`; }).join("")
-      : `<p class="empty">아직 탱크 기록이 있는 멤버가 없습니다. 멤버를 눌러 보유 탱크를 입력하세요.</p>`;
+    const none = RANKED.filter(t => !by[t.id]);
+    const withT = ms.filter(m => Object.keys(m.tanks || {}).length).length;
+    const chip = ({m, x}) => `<a class="cl-chip${x.lv >= 20 ? " top" : ""}" href="#clan/m/${m.id}"><b>${esc(m.name)}</b><span>${x.lv >= 20 ? "20" : "Lv" + x.lv}${x.enh ? " +" + x.enh : ""}</span></a>`;
+    body = `<p class="small muted cl-sum">탱크 기록이 있는 멤버 <b>${withT}</b>/${ms.length}명 · 클랜이 가진 탱크 <b>${ids.length}</b>종${withT < ms.length ? " · 기록은 ‘멤버’에서 사진으로 넣습니다" : ""}</p>`
+      + (ids.length ? `<div class="cl-grid">${ids.map(tid => { const t = TANK[tid], ls = by[tid].sort((a, b) => b.x.lv - a.x.lv || b.x.enh - a.x.enh || b.x.tr - a.x.tr), top = ls.filter(y => y.x.lv >= 20).length;
+          return `<section class="cl-card"><div class="cl-ch">${t ? IMG(t.imgQ, "", "ico", 'width="44" height="44"') : ""}<span><b>${clTname(tid, t)}</b><small>${ls.length}명${top ? ` · 20레벨 ${top}명` : ""}</small></span></div><div class="cl-chips">${ls.map(chip).join("")}</div></section>`; }).join("")}</div>`
+        : `<p class="empty">아직 탱크 기록이 있는 멤버가 없습니다.<br>‘멤버’에서 각자 이름을 눌러 게임 탱크 화면 사진을 올리면 여기에 모입니다.</p>`)
+      + (ids.length && none.length ? `<p class="small muted cl-none">아직 아무도 기록이 없는 탱크: ${none.map(t => esc(strip(tname(t)))).join(" · ")}</p>` : "");
   } else if (view === "log") {
-    const tr = CL.d.trash || [], W = {add: "추가", delete: "삭제", restore: "되돌림", rename: "이름 바꿈", tanks: "탱크 정보", start: "시작", read: "사진 읽기", role: "직급"};
+    const tr = CL.d.trash || [], W = {add: "추가", delete: "삭제", restore: "되돌림", rename: "이름 바꿈", tanks: "탱크 정보", start: "시작", read: "사진 읽기", role: "직급", roles: "직급 자동"};
     body = `<h2 class="cl-h2">삭제한 멤버 ${tr.length}명</h2>` + (tr.length ? `<div class="cl-list">${[...tr].reverse().map(m => `<div class="cl-row"><span><b>${esc(m.name)}</b><small>${clWhen(m.deleted)} 삭제 · 탱크 기록 ${Object.keys(m.tanks || {}).length}대 보관</small></span><button type="button" class="cx-btn" data-restore="${esc(m.id)}">되돌리기</button></div>`).join("")}</div>` : `<p class="small muted">없습니다.</p>`)
       + `<h2 class="cl-h2">최근 기록</h2><ul class="cl-log">${(CL.d.log || []).map(l => `<li><span class="muted">${clWhen(l.at)}</span> <b>${W[l.what] || esc(l.what)}</b> ${esc(l.name)}${l.extra ? ` <span class="muted">(${l.what === "rename" ? "이전: " : ""}${esc(l.extra)})</span>` : ""}</li>`).join("")}</ul>`;
-  } else {
+  } else {   // 멤버
     const row = m => { const ts = clTanks(m); return `<a class="cl-row" href="#clan/m/${m.id}"><span><b>${esc(m.name)}</b>${clRole(m) ? `<span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span>` : ""}<small>${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "탱크 기록 없음"}</small></span><i aria-hidden="true">›</i></a>`; };
     const s = clSort(ms);
     body = `<div class="cl-bar"><span class="small muted">멤버 ${ms.length}명 · 탱크 기록 있음 ${ms.filter(m => Object.keys(m.tanks || {}).length).length}명</span><span class="row"><button type="button" class="cx-btn" id="clre">새로 고침</button><button type="button" class="btn" id="cladd">+ 멤버 추가</button></span></div>`
+      + (CL.d.roles_at ? `<p class="small muted" style="margin:4px 0 0">직급은 게임 클럽 정보에서 매시간 자동으로 맞춥니다(${clWhen(CL.d.roles_at)} 기준).</p>` : "")
+      + (CL.d.game_only?.length ? `<p class="small cx-warn">게임 클럽에는 있는데 이 명단에 없는 사람: <b>${CL.d.game_only.map(esc).join(", ")}</b> — 필요하면 ‘+ 멤버 추가’로 넣어 주세요.</p>` : "")
       + CL_ROLES.map(([r, nm]) => { const g = s.filter(m => clRole(m) === r); return g.length ? `<h2 class="cl-h2">${nm}${r === 3 ? "" : ` ${g.length}명`}</h2><div class="cl-list">${g.map(row).join("")}</div>` : ""; }).join("");
   }
   app.innerHTML = head + nav + body;
@@ -1071,8 +1092,8 @@ async function clCrops(file) {
 }
 function clMember(head, m) {
   const ts = clTanks(m);
-  app.innerHTML = head + `<p><a href="#clan">‹ 멤버 목록</a></p><h2 class="cl-name">${esc(m.name)}</h2>
-    <p class="cl-rline"><span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span> <button type="button" class="linkbtn small" id="clrole">직급 바꾸기</button></p>
+  app.innerHTML = head + `<p><a href="#clan/members">‹ 멤버 목록</a></p><h2 class="cl-name">${esc(m.name)}</h2>
+    <p class="cl-rline"><span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span> ${CL.d.roles_at ? `<span class="small muted">게임 클럽 정보 기준</span>` : `<button type="button" class="linkbtn small" id="clrole">직급 바꾸기</button>`}</p>
     <p class="small muted">${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "아직 탱크 기록이 없습니다."}</p>
     <div class="row" style="margin:10px 0 14px"><a class="btn" href="#clan/m/${m.id}/edit">보유 탱크 입력·고치기</a><button type="button" class="cx-btn" id="clren">이름 바꾸기</button></div>
     <section class="panel cl-photo"><h3>사진으로 입력</h3>
@@ -1095,7 +1116,7 @@ function clMember(head, m) {
       location.hash = `#clan/m/${m.id}/edit`;
     } catch (er) { st.style.color = "var(--danger)"; st.textContent = er.message || "사진을 읽지 못했습니다."; lab.classList.remove("busy"); }
   });
-  $("#clrole").onclick = async () => {
+  if ($("#clrole")) $("#clrole").onclick = async () => {
     const r = await clPick({title: "직급 바꾸기", body: `<b>${esc(m.name)}</b>의 직급을 고르세요.`, options: CL_ROLES, cur: clRole(m)}); if (r == null) return;
     if (await clAsk({title: "직급을 바꿀까요?", body: `<b>${esc(m.name)}</b><br>${CL_RN[clRole(m)]} → <b class="cl-big">${CL_RN[r]}</b>`, ok: "바꾸기"})) clDo("/api/member/role", {id: m.id, role: r});
   };
@@ -1105,7 +1126,7 @@ function clMember(head, m) {
   };
   $("#cldel").onclick = async () => {
     const ok = await clAsk({title: "멤버 삭제", body: `실수로 지우지 않도록, 아래 칸에 이름을 똑같이 적어 주세요.<br><b class="cl-big">${esc(m.name)}</b>`, must: m.name, ok: "삭제", danger: true});
-    if (ok) clDo("/api/member/delete", {id: m.id, confirm: m.name}, () => { location.hash = "#clan"; });
+    if (ok) clDo("/api/member/delete", {id: m.id, confirm: m.name}, () => { location.hash = "#clan/members"; });
   };
 }
 // 보유 탱크 입력: 출시된 탱크마다 레벨(없음=안 가짐)·강화·트로피. 저장하면 이 멤버의 기록을 이 내용으로 바꾼다
