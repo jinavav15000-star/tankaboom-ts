@@ -339,6 +339,9 @@ a.cl-row:hover{border-color:var(--hazard)}
 .cl-tk summary .ico{flex:none;background:var(--steel);border-radius:6px}
 .cl-log{list-style:none;padding:0;margin:0;font-size:14px}
 .cl-log li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.cl-manage{margin-top:24px}
+.cl-manage h3{font-size:16px;margin-bottom:6px}
+.cl-flash{margin:10px 0 14px}
 .cl-danger{margin-top:34px;padding:14px;border:1px dashed var(--danger);border-radius:10px}
 .cl-danger h3{font-size:16px;color:var(--danger);margin-bottom:4px}
 .cx-btn.dangerline{border-color:var(--danger);color:var(--danger);background:none}
@@ -1090,17 +1093,30 @@ async function clCrops(file) {
   const y = Math.round(H * 0.70), sh = H - y, half = Math.round(W * 0.54), k = Math.min(2, 2600 / half);
   return [jpg(0, y, half, sh, k), jpg(W - half, y, half, sh, k)];
 }
+// 사진 읽기 결과 안내(그 멤버 화면에서 한 번 보여 준다)
+function clFlash(m) {
+  const f = CL.flash; if (!f || f.mid !== m.id) return "";
+  const nm = ids => ids.map(id => clTname(id, TANK[id])).join(", ");
+  return `<div class="cx-warn cl-flash"><b>사진에서 ${f.n}대를 읽어 저장했습니다.</b> 새로 ${f.new.length}대 · 바뀜 ${f.changed.length}대 <span class="muted">(${f.calls}번 읽어 맞춤 · 오늘 남은 횟수 ${f.left}번)</span>
+    ${f.changed.length ? `<p>바뀐 탱크: ${nm(f.changed)}</p>` : ""}${f.unsure?.length ? `<p>읽을 때마다 값이 달랐던 탱크: <b>${nm(f.unsure)}</b> — 틀렸으면 ‘직접 고치기’로 고쳐 주세요.</p>` : ""}
+    ${f.unknown?.length ? `<p>목록에 없는 이름이라 넣지 못함: ${f.unknown.map(esc).join(", ")}</p>` : ""}</div>`;
+}
 function clMember(head, m) {
   const ts = clTanks(m);
   app.innerHTML = head + `<p><a href="#clan">‹ 멤버 목록</a></p><h2 class="cl-name">${esc(m.name)}</h2>
     <p class="cl-rline"><span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span> ${CL.d.roles_at ? `<span class="small muted">게임 클럽 정보 기준</span>` : `<button type="button" class="linkbtn small" id="clrole">직급 바꾸기</button>`}</p>
     <p class="small muted">${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "아직 탱크 기록이 없습니다."}</p>
-    <div class="row" style="margin:10px 0 14px"><a class="btn" href="#clan/m/${m.id}/edit">보유 탱크 입력·고치기</a><button type="button" class="cx-btn" id="clren">이름 바꾸기</button></div>
+    ${clFlash(m)}
     <section class="panel cl-photo"><h3>사진으로 입력</h3>
-      <p class="small muted">게임의 ‘탱크’ 화면을 캡처해 올리면 Claude가 탱크마다 레벨·강화·트로피를 읽습니다. 탱크가 많으면 아래 줄을 옆으로 넘겨 가며 여러 장(최대 ${CL_MAXPH}장) 찍어 한 번에 올리세요. 읽은 결과는 바로 저장하지 않고, 확인 화면에서 고친 뒤 저장합니다.</p>
+      <p class="small muted">게임의 ‘탱크’ 목록 화면(아래에 탱크 카드가 줄지어 있는 화면)을 캡처해 올리면, Claude가 같은 사진을 두 번 따로 읽어 맞춰 본 뒤 레벨·강화·트로피를 <b>바로 저장</b>합니다. 탱크가 많으면 카드 줄을 옆으로 넘겨 가며 여러 장(최대 ${CL_MAXPH}장) 찍어 한 번에 올리세요. 사진에 없는 탱크는 지금 기록을 그대로 둡니다.</p>
       ${CL.d.read_on ? `<label class="btn cl-file" id="clphl">사진 고르기<input type="file" id="clph" accept="image/*" multiple hidden></label> <span class="small muted">오늘 남은 횟수 ${CL.d.reads_left ?? "–"}번</span>` : `<p class="small" style="color:var(--hazard);margin:0">사진 읽기는 아직 준비 중입니다. 지금은 ‘보유 탱크 입력·고치기’로 직접 입력해 주세요.</p>`}
       <p class="small" id="clphs" role="status" style="margin:8px 0 0"></p></section>
+    <div class="row" style="margin:0 0 14px"><a class="cx-btn" href="#clan/m/${m.id}/edit">직접 고치기</a><button type="button" class="cx-btn" id="clren">이름 바꾸기</button></div>
     ${ts.length ? `<table class="cl-t big"><thead><tr><th>탱크</th><th>레벨</th><th>강화</th><th>트로피</th></tr></thead><tbody>${ts.map(x => `<tr><td><span class="cl-tn">${x.t ? IMG(x.t.imgQ, "", "ico", 'width="32" height="32"') : ""}${clTname(x.id, x.t)}</span></td><td>${x.lv}</td><td>${x.enh || "–"}</td><td>${x.tr.toLocaleString("ko-KR")}</td></tr>`).join("")}</tbody></table>` : ""}
+    <section class="cl-manage"><h3>탱크 기록 관리</h3><div class="row">
+      ${m.prev_tanks ? `<button type="button" class="cx-btn" id="clundo">직전 기록으로 되돌리기</button>` : ""}
+      <button type="button" class="cx-btn dangerline" id="clreset" ${ts.length ? "" : "disabled"}>탱크 기록 초기화…</button></div>
+      <p class="small muted" style="margin:6px 0 0">초기화하면 이 멤버의 보유 탱크가 모두 지워집니다. 바로 다음이라면 ‘직전 기록으로 되돌리기’로 되살릴 수 있습니다.</p></section>
     <section class="cl-danger"><h3>멤버 삭제</h3><p class="small muted">삭제해도 ‘기록·삭제한 멤버’에서 탱크 기록과 함께 되돌릴 수 있습니다.</p><button type="button" class="cx-btn dangerline" id="cldel">이 멤버 삭제…</button></section>`;
   $("#clout").onclick = () => { clSaveTok(""); CL.d = null; render(); };
   $("#clph")?.addEventListener("change", async e => {   // 사진 → 줄이기 → 서버에서 Claude가 읽음 → 확인 화면
@@ -1109,11 +1125,11 @@ function clMember(head, m) {
     try {
       st.textContent = "사진을 준비하는 중…";
       const images = (await Promise.all(files.map(clCrops))).flat();
-      st.textContent = `사진 ${files.length}장을 읽는 중… 10~40초쯤 걸립니다.`;
+      st.textContent = `사진 ${files.length}장을 읽는 중… 정확도를 위해 두 번 읽어 맞춰 봅니다(20~60초).`;
       const tanks = RANKED.map(t => [String(t.id), strip(t.name?.ko || t.name?.en || ""), strip(t.name?.en || t.name?.ko || "")]);
       const r = await clCall("/api/member/read", {id: m.id, images, tanks});
-      CL.pending = {mid: m.id, ...r}; CL.d.reads_left = r.left;
-      location.hash = `#clan/m/${m.id}/edit`;
+      const {read, ...view} = r; CL.d = view; CL.flash = {mid: m.id, ...read};
+      render();
     } catch (er) { st.style.color = "var(--danger)"; st.textContent = er.message || "사진을 읽지 못했습니다."; lab.classList.remove("busy"); }
   });
   if ($("#clrole")) $("#clrole").onclick = async () => {
@@ -1123,6 +1139,15 @@ function clMember(head, m) {
   $("#clren").onclick = async () => {
     const name = await clAsk({title: "이름 바꾸기", body: "게임에서 닉네임을 바꾼 경우에 씁니다. 탱크 기록은 그대로입니다.", input: {value: m.name}, ok: "다음"}); if (!name) return;
     if (await clAsk({title: "이름을 바꿀까요?", body: `${esc(m.name)}<br>→ <b class="cl-big">${esc(name)}</b>`, ok: "바꾸기"})) clDo("/api/member/rename", {id: m.id, name});
+  };
+  $("#clreset").onclick = async () => {
+    if (await clAsk({title: "탱크 기록을 초기화할까요?", body: `<b>${esc(m.name)}</b>의 보유 탱크 ${ts.length}대를 모두 지웁니다.<br>실수였다면 바로 ‘직전 기록으로 되돌리기’를 누르세요.`, ok: "초기화", danger: true}))
+      clDo("/api/member/reset", {id: m.id}, () => { CL.flash = null; });
+  };
+  if ($("#clundo")) $("#clundo").onclick = async () => {
+    const n = Object.keys(m.prev_tanks || {}).length;
+    if (await clAsk({title: "직전 기록으로 되돌릴까요?", body: `지금 기록(${ts.length}대)을 바로 전 기록(${n}대${m.prev_at ? `, ${clWhen(m.prev_at)}` : ""})으로 바꿉니다. 한 번 더 누르면 다시 지금 기록으로 돌아옵니다.`, ok: "되돌리기"}))
+      clDo("/api/member/undo", {id: m.id}, () => { CL.flash = null; });
   };
   $("#cldel").onclick = async () => {
     const ok = await clAsk({title: "멤버 삭제", body: `실수로 지우지 않도록, 아래 칸에 이름을 똑같이 적어 주세요.<br><b class="cl-big">${esc(m.name)}</b>`, must: m.name, ok: "삭제", danger: true});
