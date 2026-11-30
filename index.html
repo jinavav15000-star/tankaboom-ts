@@ -354,7 +354,13 @@ a.cl-row:hover{border-color:var(--hazard)}
 .cl-ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:8px}
 .cl-er{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px 8px;padding:10px;background:var(--steel-2);border:1px solid var(--line);border-radius:10px;opacity:.7}
 .cl-er.on{opacity:1;border-color:var(--hazard)}
-.cl-er .cl-tn{grid-column:1/-1}
+.cl-er .cl-tn{grid-column:1/-1;flex-wrap:wrap}
+.cl-er.rd{border-color:var(--ok);opacity:1}
+.cl-old{color:var(--ink-3);font-size:12px;width:100%}
+.cl-photo{margin:0 0 14px}
+.cl-photo h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.cl-file{display:inline-flex;align-items:center;min-height:46px;cursor:pointer}
+.cl-file.busy{opacity:.5;pointer-events:none}
 .cl-er label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-3)}
 .cl-er select,.cl-er input{min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--steel);color:var(--ink);font:inherit;font-size:16px;padding:0 8px;width:100%}
 .cl-save{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:flex-end;padding:10px 0;margin-top:10px;background:linear-gradient(transparent,var(--steel) 30%)}
@@ -1001,7 +1007,7 @@ function clan(view = "", id = "", sub = "") {
         <table class="cl-t"><thead><tr><th>멤버</th><th>레벨</th><th>강화</th><th>트로피</th></tr></thead><tbody>${ls.map(({m, x}) => `<tr><td><a href="#clan/m/${m.id}">${esc(m.name)}</a></td><td>${x.lv}</td><td>${x.enh ? "+" + x.enh : "–"}</td><td>${x.tr.toLocaleString("ko-KR")}</td></tr>`).join("")}</tbody></table></details>`; }).join("")
       : `<p class="empty">아직 탱크 기록이 있는 멤버가 없습니다. 멤버를 눌러 보유 탱크를 입력하세요.</p>`;
   } else if (view === "log") {
-    const tr = CL.d.trash || [], W = {add: "추가", delete: "삭제", restore: "되돌림", rename: "이름 바꿈", tanks: "탱크 정보", start: "시작"};
+    const tr = CL.d.trash || [], W = {add: "추가", delete: "삭제", restore: "되돌림", rename: "이름 바꿈", tanks: "탱크 정보", start: "시작", read: "사진 읽기"};
     body = `<h2 class="cl-h2">삭제한 멤버 ${tr.length}명</h2>` + (tr.length ? `<div class="cl-list">${[...tr].reverse().map(m => `<div class="cl-row"><span><b>${esc(m.name)}</b><small>${clWhen(m.deleted)} 삭제 · 탱크 기록 ${Object.keys(m.tanks || {}).length}대 보관</small></span><button type="button" class="cx-btn" data-restore="${esc(m.id)}">되돌리기</button></div>`).join("")}</div>` : `<p class="small muted">없습니다.</p>`)
       + `<h2 class="cl-h2">최근 기록</h2><ul class="cl-log">${(CL.d.log || []).map(l => `<li><span class="muted">${clWhen(l.at)}</span> <b>${W[l.what] || esc(l.what)}</b> ${esc(l.name)}${l.extra ? ` <span class="muted">(${l.what === "rename" ? "이전: " : ""}${esc(l.extra)})</span>` : ""}</li>`).join("")}</ul>`;
   } else {
@@ -1021,14 +1027,39 @@ function clan(view = "", id = "", sub = "") {
   app.querySelectorAll("[data-restore]").forEach(b => b.onclick = async () => { const m = CL.d.trash.find(x => x.id === b.dataset.restore);
     if (m && await clAsk({title: "이 멤버를 되돌릴까요?", body: `<b class="cl-big">${esc(m.name)}</b><br>탱크 기록도 같이 돌아옵니다.`, ok: "되돌리기"})) clDo("/api/member/restore", {id: m.id}); });
 }
+// 올리기 전에 긴 쪽 2000px JPEG로 줄인다(강화 표시 아이콘이 작아서 너무 줄이지 않음)
+const CL_MAXPH = 4;
+async function clShrink(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  return {media_type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.88).split(",")[1]};
+}
 function clMember(head, m) {
   const ts = clTanks(m);
   app.innerHTML = head + `<p><a href="#clan">‹ 멤버 목록</a></p><h2 class="cl-name">${esc(m.name)}</h2>
     <p class="small muted">${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "아직 탱크 기록이 없습니다."}</p>
     <div class="row" style="margin:10px 0 14px"><a class="btn" href="#clan/m/${m.id}/edit">보유 탱크 입력·고치기</a><button type="button" class="cx-btn" id="clren">이름 바꾸기</button></div>
+    <section class="panel cl-photo"><h3>사진으로 입력</h3>
+      <p class="small muted">게임의 ‘탱크’ 화면을 캡처해 올리면 Claude가 탱크마다 레벨·강화·트로피를 읽습니다. 탱크가 많으면 아래 줄을 옆으로 넘겨 가며 여러 장(최대 ${CL_MAXPH}장) 찍어 한 번에 올리세요. 읽은 결과는 바로 저장하지 않고, 확인 화면에서 고친 뒤 저장합니다.</p>
+      ${CL.d.read_on ? `<label class="btn cl-file" id="clphl">사진 고르기<input type="file" id="clph" accept="image/*" multiple hidden></label> <span class="small muted">오늘 남은 횟수 ${CL.d.reads_left ?? "–"}번</span>` : `<p class="small" style="color:var(--hazard);margin:0">사진 읽기는 아직 준비 중입니다. 지금은 ‘보유 탱크 입력·고치기’로 직접 입력해 주세요.</p>`}
+      <p class="small" id="clphs" role="status" style="margin:8px 0 0"></p></section>
     ${ts.length ? `<table class="cl-t big"><thead><tr><th>탱크</th><th>레벨</th><th>강화</th><th>트로피</th></tr></thead><tbody>${ts.map(x => `<tr><td><span class="cl-tn">${x.t ? IMG(x.t.imgQ, "", "ico", 'width="32" height="32"') : ""}${clTname(x.id, x.t)}</span></td><td>${x.lv}</td><td>${x.enh ? "+" + x.enh : "–"}</td><td>${x.tr.toLocaleString("ko-KR")}</td></tr>`).join("")}</tbody></table>` : ""}
     <section class="cl-danger"><h3>멤버 삭제</h3><p class="small muted">삭제해도 ‘기록·삭제한 멤버’에서 탱크 기록과 함께 되돌릴 수 있습니다.</p><button type="button" class="cx-btn dangerline" id="cldel">이 멤버 삭제…</button></section>`;
   $("#clout").onclick = () => { clSaveTok(""); CL.d = null; render(); };
+  $("#clph")?.addEventListener("change", async e => {   // 사진 → 줄이기 → 서버에서 Claude가 읽음 → 확인 화면
+    const files = [...e.target.files].slice(0, CL_MAXPH), st = $("#clphs"); e.target.value = ""; if (!files.length) return;
+    const lab = $("#clphl"); lab.classList.add("busy"); st.style.color = "var(--ink-2)";
+    try {
+      st.textContent = "사진을 줄이는 중…";
+      const images = await Promise.all(files.map(clShrink));
+      st.textContent = `사진 ${images.length}장을 읽는 중… 10~40초쯤 걸립니다.`;
+      const tanks = RANKED.map(t => [String(t.id), strip(t.name?.ko || t.name?.en || ""), strip(t.name?.en || t.name?.ko || "")]);
+      const r = await clCall("/api/member/read", {id: m.id, images, tanks});
+      CL.pending = {mid: m.id, ...r}; CL.d.reads_left = r.left;
+      location.hash = `#clan/m/${m.id}/edit`;
+    } catch (er) { st.style.color = "var(--danger)"; st.textContent = er.message || "사진을 읽지 못했습니다."; lab.classList.remove("busy"); }
+  });
   $("#clren").onclick = async () => {
     const name = await clAsk({title: "이름 바꾸기", body: "게임에서 닉네임을 바꾼 경우에 씁니다. 탱크 기록은 그대로입니다.", input: {value: m.name}, ok: "다음"}); if (!name) return;
     if (await clAsk({title: "이름을 바꿀까요?", body: `${esc(m.name)}<br>→ <b class="cl-big">${esc(name)}</b>`, ok: "바꾸기"})) clDo("/api/member/rename", {id: m.id, name});
@@ -1042,13 +1073,21 @@ function clMember(head, m) {
 function clEdit(head, m) {
   const ids = [...new Set([...RANKED.map(t => String(t.id)), ...Object.keys(m.tanks || {})])].sort((a, b) => clTname(a, TANK[a]).localeCompare(clTname(b, TANK[b]), "ko"));
   const opt = (n, from, cur, none) => (none ? `<option value="0">${none}</option>` : "") + Array.from({length: n - from + 1}, (_, i) => from + i).map(v => `<option value="${v}" ${v === cur ? "selected" : ""}>${v}</option>`).join("");
+  const pd = CL.pending?.mid === m.id ? CL.pending : null, rd = pd?.tanks || {}, nRd = Object.keys(rd).length;
+  const fmtV = v => `Lv ${v.lv}${v.enh ? " +" + v.enh : ""} · ${(v.tr || 0).toLocaleString("ko-KR")}`;
+  // 사진에서 읽은 탱크를 위로(이름순), 나머지는 그 아래 이름순
+  if (pd) ids.sort((a, b) => (!!rd[b] - !!rd[a]) || clTname(a, TANK[a]).localeCompare(clTname(b, TANK[b]), "ko"));
   app.innerHTML = head + `<p><a href="#clan/m/${m.id}">‹ ${esc(m.name)}</a></p><h2 class="cl-name">${esc(m.name)} · 보유 탱크</h2>
-    <p class="small muted">가진 탱크만 레벨을 고르세요. 레벨이 ‘없음’이면 안 가진 것으로 저장합니다.</p>
-    <form id="cledf"><div class="cl-ed">${ids.map(id => { const t = TANK[id], v = m.tanks?.[id] || {}, lvMax = t?.levels?.length || 20, enMax = t?.enh?.length || 5;
-      return `<div class="cl-er${v.lv ? " on" : ""}" data-id="${id}"><div class="cl-tn">${t ? IMG(t.imgQ, "", "ico", 'width="32" height="32"') : ""}<b>${clTname(id, t)}</b></div>
+    ${pd ? `<div class="cx-warn"><b>사진에서 ${nRd}대를 읽었습니다.</b> 초록 테두리가 읽은 탱크입니다. 레벨·강화·트로피가 사진과 맞는지 확인하고 틀린 곳은 고친 뒤 저장하세요.
+      <p>사진에 없는 탱크는 지금 기록을 그대로 둡니다.${pd.unknown?.length ? ` 목록에서 찾지 못한 이름: <b>${pd.unknown.map(esc).join(", ")}</b>` : ""}</p></div>`
+      : `<p class="small muted">가진 탱크만 레벨을 고르세요. 레벨이 ‘없음’이면 안 가진 것으로 저장합니다.</p>`}
+    <form id="cledf"><div class="cl-ed">${ids.map(id => { const t = TANK[id], old = m.tanks?.[id], v = rd[id] || old || {}, lvMax = t?.levels?.length || 20, enMax = t?.enh?.length || 5;
+      const chg = rd[id] && old && (old.lv !== v.lv || old.enh !== v.enh || old.tr !== v.tr);
+      return `<div class="cl-er${v.lv ? " on" : ""}${rd[id] ? " rd" : ""}" data-id="${id}"><div class="cl-tn">${t ? IMG(t.imgQ, "", "ico", 'width="32" height="32"') : ""}<b>${clTname(id, t)}</b>${rd[id] ? `<span class="cx-tag rec">사진</span>` : ""}${chg ? `<small class="cl-old">이전 ${fmtV(old)}</small>` : rd[id] && !old ? `<small class="cl-old">새로 추가</small>` : ""}</div>
         <label>레벨<select data-k="lv">${opt(lvMax, 1, v.lv || 0, "없음")}</select></label><label>강화<select data-k="enh">${opt(enMax, 0, v.enh || 0)}</select></label>
         <label>트로피<input data-k="tr" type="number" inputmode="numeric" min="0" max="100000" value="${v.tr ?? ""}" placeholder="0"></label></div>`; }).join("")}</div>
-      <div class="cl-save"><a class="cx-btn" href="#clan/m/${m.id}">취소</a><button type="submit" class="btn">저장…</button></div></form>`;
+      <div class="cl-save"><a class="cx-btn" href="#clan/m/${m.id}" id="clcancel">취소</a><button type="submit" class="btn">저장…</button></div></form>`;
+  $("#clcancel").onclick = () => { CL.pending = null; };
   $("#clout").onclick = () => { clSaveTok(""); CL.d = null; render(); };
   app.querySelectorAll(".cl-er select[data-k=lv]").forEach(s => s.onchange = () => s.closest(".cl-er").classList.toggle("on", s.value !== "0"));
   $("#cledf").onsubmit = async e => { e.preventDefault();
@@ -1056,7 +1095,7 @@ function clEdit(head, m) {
     app.querySelectorAll(".cl-er").forEach(r => { const g = k => +r.querySelector(`[data-k=${k}]`).value || 0, lv = g("lv"); if (lv) tanks[r.dataset.id] = {lv, enh: g("enh"), tr: Math.max(0, Math.min(100000, g("tr")))}; });
     const n = Object.keys(tanks).length, before = Object.keys(m.tanks || {}).length;
     if (await clAsk({title: "저장할까요?", body: `<b>${esc(m.name)}</b>의 보유 탱크를 <b>${n}대</b>로 저장합니다${before ? ` (지금 기록 ${before}대를 이 내용으로 바꿈)` : ""}.`, ok: "저장하기"}))
-      clDo("/api/member/tanks", {id: m.id, tanks, merge: false}, () => { location.hash = `#clan/m/${m.id}`; });
+      clDo("/api/member/tanks", {id: m.id, tanks, merge: false}, () => { CL.pending = null; location.hash = `#clan/m/${m.id}`; });
   };
 }
 
