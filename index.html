@@ -1077,7 +1077,7 @@ function clan(view = "", id = "", sub = "") {
     body = `<h2 class="cl-h2">삭제한 멤버 ${tr.length}명</h2>` + (tr.length ? `<div class="cl-list">${[...tr].reverse().map(m => `<div class="cl-row"><span><b>${esc(m.name)}</b><small>${clWhen(m.deleted)} 삭제 · 탱크 기록 ${Object.keys(m.tanks || {}).length}대 보관</small></span><button type="button" class="cx-btn" data-restore="${esc(m.id)}">되돌리기</button></div>`).join("")}</div>` : `<p class="small muted">없습니다.</p>`)
       + `<h2 class="cl-h2">최근 기록</h2><ul class="cl-log">${(CL.d.log || []).map(l => `<li><span class="muted">${clWhen(l.at)}</span> <b>${W[l.what] || esc(l.what)}</b> ${esc(l.name)}${l.extra ? ` <span class="muted">(${l.what === "rename" ? "이전: " : ""}${esc(l.extra)})</span>` : ""}</li>`).join("")}</ul>`;
   } else {   // 멤버
-    const row = m => { const ts = clTanks(m); return `<a class="cl-row" href="#clan/m/${m.id}"><span><b>${esc(m.name)}</b>${clRole(m) ? `<span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span>` : ""}<small>${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "탱크 기록 없음"}</small></span><i aria-hidden="true">›</i></a>`; };
+    const row = m => { const ts = clTanks(m); return `<a class="cl-row" href="#clan/m/${m.id}"><span><b>${esc(m.name)}</b>${clRole(m) ? `<span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span>` : ""}<small>${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "탱크 기록 없음"}${clStale(m) ? ` · <span style="color:var(--hazard)">다시 올리기 필요</span>` : ""}</small></span><i aria-hidden="true">›</i></a>`; };
     const s = clSort(ms);
     body = `<div class="cl-bar"><span class="small muted">멤버 ${ms.length}명 · 탱크 기록 있음 ${ms.filter(m => Object.keys(m.tanks || {}).length).length}명</span><span class="row"><button type="button" class="cx-btn" id="clre">새로 고침</button><button type="button" class="btn" id="cladd">+ 멤버 추가</button></span></div>`
       + (CL.d.roles_at ? `<p class="small muted" style="margin:4px 0 0">직급은 게임 클럽 정보에서 매시간 자동으로 맞춥니다(${clWhen(CL.d.roles_at)} 기준).</p>` : "")
@@ -1095,18 +1095,36 @@ function clan(view = "", id = "", sub = "") {
   app.querySelectorAll("[data-restore]").forEach(b => b.onclick = async () => { const m = CL.d.trash.find(x => x.id === b.dataset.restore);
     if (m && await clAsk({title: "이 멤버를 되돌릴까요?", body: `<b class="cl-big">${esc(m.name)}</b><br>탱크 기록도 같이 돌아옵니다.`, ok: "되돌리기"})) clDo("/api/member/restore", {id: m.id}); });
 }
-// 사진 → 아래 카드 줄(아래 30%)만 잘라 좌우로 겹치게 두 조각, 각각 2배로 키워 보낸다.
-// 11-30 실측: 통째로 보내면 강화 표시(작은 로마 숫자)를 16대 중 3대 틀렸고, 이렇게 보내면 3번 모두 다 맞혔다(claude-sonnet-5).
+// 사진 → 검은 띠(녹화·공유 때 생김)를 잘라 내고, 아래 카드 줄(아래 32%)을 서로 16%씩 겹치는 3조각으로 나눠 최대 3배로 키워 보낸다.
+// 11-30: 좌우 2조각(8% 겹침)일 때 경계에 걸린 카드가 한쪽 조각에 강화 표시 없이 들어가 강화 5를 0으로 읽었다(FallenAns 스틸레토-0).
+// 조각 폭 44% · 겹침 16% > 카드 한 장 폭(약 12%)이라, 모든 카드가 어느 한 조각에는 온전히 들어간다. 서버 시험 코드와 같은 계산.
 // 세로 사진(가로 화면이 아닌 것)은 통째로 줄여 보낸다.
 const CL_MAXPH = 4;
+// 이 시각 전에 저장된 탱크 기록은 옛 읽기 방식(강화 5·경계 카드를 놓칠 수 있었음)으로 읽힌 것 → 다시 올려 달라고 안내한다
+const CL_FIX_AT = 1796021976;
+const clStale = m => Object.keys(m.tanks || {}).length > 0 && (m.tanks_at || 0) < CL_FIX_AT;
 async function clCrops(file) {
-  const bmp = await createImageBitmap(file), W = bmp.width, H = bmp.height;
+  const bmp = await createImageBitmap(file), W0 = bmp.width, H0 = bmp.height;
+  const c0 = document.createElement("canvas"); c0.width = W0; c0.height = H0;
+  const g0 = c0.getContext("2d", {willReadFrequently: true}); g0.drawImage(bmp, 0, 0);
+  const d = g0.getImageData(0, 0, W0, H0).data;
+  const lum = (x, y) => { const i = (y * W0 + x) * 4; return (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000; };
+  // 띠 = 가운데값이 어둡고(40 미만) 줄의 97% 이상이 그 값 근처(±8)인 줄. 완전한 검정이 아닌 짙은 회색 띠도 있고(실측 밝기 24),
+  // 띠 위에 창 테두리 같은 점이 조금 섞이기도 한다. 게임 화면의 어두운 부분은 이렇게 균일하지 않다
+  const band = (n, at) => { const v = []; for (let i = 0; i < n; i += 8) v.push(at(i)); const s = [...v].sort((a, b) => a - b), med = s[s.length >> 1];
+    return med < 40 && v.filter(x => Math.abs(x - med) <= 8).length >= v.length * 0.97; };
+  const darkRow = y => band(W0, x => lum(x, y)), darkCol = x => band(H0, y => lum(x, y));
+  let t = 0; while (t < Math.floor(H0 / 3) && darkRow(t)) t++;
+  let b = H0 - 1; while (b > Math.floor(H0 * 2 / 3) && darkRow(b)) b--;
+  let l = 0; while (l < Math.floor(W0 / 4) && darkCol(l)) l++;
+  let r = W0 - 1; while (r > Math.floor(W0 * 3 / 4) && darkCol(r)) r--;
+  const W = r - l + 1, H = b - t + 1;
   const jpg = (sx, sy, sw, sh, k) => { const cv = document.createElement("canvas"); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
-    const g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(bmp, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+    const g = cv.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c0, l + sx, t + sy, sw, sh, 0, 0, cv.width, cv.height);
     return {media_type: "image/jpeg", data: cv.toDataURL("image/jpeg", 0.9).split(",")[1]}; };
   if (H >= W) return [jpg(0, 0, W, H, Math.min(1, 2000 / H))];
-  const y = Math.round(H * 0.70), sh = H - y, half = Math.round(W * 0.54), k = Math.min(2, 2600 / half);
-  return [jpg(0, y, half, sh, k), jpg(W - half, y, half, sh, k)];
+  const y = Math.floor(H * 0.68), sh = H - y, pw = Math.round(W * 0.44), k = Math.min(3, 2600 / pw);
+  return [0, 1, 2].map(i => jpg(Math.round(i * (W - pw) / 2), y, pw, sh, k));
 }
 function clDraw(html) { app.innerHTML = html; $("#clout").onclick = () => { clSaveTok(""); CL.d = null; render(); }; }
 // 사진 읽기 결과 안내(그 멤버 화면에서 한 번 보여 준다)
@@ -1123,8 +1141,9 @@ function clMember(head, m) {
     <p class="cl-rline"><span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span> ${CL.d.roles_at ? `<span class="small muted">게임 클럽 정보 기준</span>` : `<button type="button" class="linkbtn small" id="clrole">직급 바꾸기</button>`}</p>
     <p class="small muted">${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "아직 탱크 기록이 없습니다."}</p>
     ${clFlash(m)}
+    ${clStale(m) ? `<div class="cx-warn cl-flash"><b>사진을 한 번만 다시 올려 주세요.</b><p>이 기록은 읽기 방식을 고치기 전(${clWhen(CL_FIX_AT)} 이전)에 저장돼서, 강화 표시가 틀렸을 수 있습니다. 같은 사진을 다시 올리면 정확한 값으로 바뀝니다.</p></div>` : ""}
     <section class="panel cl-photo"><h3>사진으로 입력</h3>
-      <p class="small muted">게임의 ‘탱크’ 목록 화면(아래에 탱크 카드가 줄지어 있는 화면)을 캡처해 올리면, Claude가 같은 사진을 두 번 따로 읽어 맞춰 본 뒤 레벨·강화·트로피를 <b>바로 저장</b>합니다. 탱크가 많으면 카드 줄을 옆으로 넘겨 가며 여러 장(최대 ${CL_MAXPH}장) 찍어 한 번에 올리세요. 사진에 없는 탱크는 지금 기록을 그대로 둡니다.</p>
+      <p class="small muted">게임의 ‘탱크’ 목록 화면(아래에 탱크 카드가 줄지어 있는 화면)을 캡처해 올리면, Claude가 같은 사진을 두 번 따로 읽어 맞춰 본 뒤(다르면 한 번 더) 레벨·강화·트로피를 <b>바로 저장</b>합니다. 탱크가 많으면 카드 줄을 옆으로 넘겨 가며 여러 장(최대 ${CL_MAXPH}장) 찍어 한 번에 올리세요. 사진에 없는 탱크는 지금 기록을 그대로 둡니다.</p>
       ${CL.d.read_on ? `<label class="btn cl-file" id="clphl">사진 고르기<input type="file" id="clph" accept="image/*" multiple hidden></label> <span class="small muted">오늘 남은 횟수 ${CL.d.reads_left ?? "–"}번</span>` : `<p class="small" style="color:var(--hazard);margin:0">사진 읽기는 아직 준비 중입니다. 지금은 ‘보유 탱크 입력·고치기’로 직접 입력해 주세요.</p>`}
       <p class="small" id="clphs" role="status" style="margin:8px 0 0"></p></section>
     <div class="row" style="margin:0 0 14px"><a class="cx-btn" href="#clan/m/${m.id}/edit">직접 고치기</a><button type="button" class="cx-btn" id="clren">이름 바꾸기</button></div>
