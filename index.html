@@ -429,6 +429,12 @@ b+.cx-tag,.pill+.cx-tag,.cx-tag+.cx-tag{margin-left:6px}
 .cx-tag.on{background:var(--hazard);color:var(--hazard-ink);border-color:var(--hazard)}
 .cx-tag.rec{border-color:var(--ok);color:var(--ok)}
 .cx-tag.est{border-color:#7fd4ff;color:#7fd4ff}
+.cx-tag.nc{border-style:dashed;color:var(--ink-3)}
+/* 계산 안 되는 부품: 숫자 자료가 없어 결과·순위에 0으로 들어가는 것 */
+.cx-cell .tx2{display:flex;flex-direction:column;min-width:0}
+.cx-cell small.nc,.nc-mk{font-size:11px;color:var(--ink-3);font-weight:400}
+.cx-warn{border:1px solid var(--hazard);border-radius:8px;padding:8px 10px;margin:10px 0 4px;font-size:13px;line-height:1.5;background:rgba(242,194,48,.08)}
+.cx-warn p{margin:4px 0 0}
 .cx-est{padding:10px 8px;border-bottom:1px solid var(--line)}
 #cx .cx-estt{min-height:44px;margin:0 0 6px;font-weight:500}
 #cx .cx-estt input{width:20px;height:20px}
@@ -1453,6 +1459,7 @@ function build(id, ...segs) {
     <ul class="small cx-ul">
       <li>기대 초당 피해·유효 체력·파워 무브까지 시간은 이 사이트가 게임 데이터로 계산한 추정치입니다.</li>
       <li>수치로 계산되지 않는 효과(특수 동작, 원소 누적 등)는 순위에 들어가지 않습니다. 설명을 함께 읽으세요.</li>
+      <li>‘계산 안 됨’ 표시가 붙은 부품은 결과와 순위에서 늘 0으로 들어갑니다. 탱크 전용 부품에 많아서, 그 칸은 ‘가장 좋은 조합’의 1위도 아무 부품이나 들어간 것일 수 있습니다.</li>
       <li>조건부 효과는 조건이 늘 맞는다고 가정한 값입니다. 켠 것만 계산합니다. 다만 "치명타 기록 시"처럼 치명타에 달린 효과는 치명타 확률만큼만 반영합니다.</li>
       <li>맨몸은 같은 레벨에서 강화·부품·칩·오퍼레이터·특성 공학을 모두 뺀 상태입니다(레벨은 기준 세팅의 레벨).</li>
       <li>종합 기준은 맨몸 대비 기대 초당 피해 배율, 유효 체력 배율, 파워 무브 회전 배율을 더한 점수입니다.</li>
@@ -1497,6 +1504,9 @@ function build(id, ...segs) {
       for (const pid of c.perks) { const it = pid && o.items.find(x => x.id === pid); if (it && !it.fx?.length && !(it.cfx || []).length && !(it.est || []).length) out.push(`<b>${L(o.name)} 특전 ${L(it.name)}</b> — ${L(it.desc)}`); } }
     for (const x of techAll) { const n = Math.min(c.tech[x.id] || 0, x.levels.length); if (n && !x.levels[n - 1]?.mod?.fx?.length) out.push(`<b>특성 공학 ${L(x.name)}</b> ${n}단계 — ${L(x.desc)}`); }
     return out; };
+  // 계산 안 되는 부품: 상시·조건부 효과가 없고, 가정 계산(켜져 있을 때)으로도 못 읽은 것. 결과·순위에서 늘 0으로 들어간다
+  const pNoCalc = pid => { const pt = D.parts[pid]; return !!pt && !pt.fx?.length && !condOf(t, "p", pid).length && !(st.est && estOfPart(t, pid).length); };
+  const ncSlots = () => t.slots.map((s, i) => s.some(pNoCalc) ? i : -1).filter(i => i >= 0);
   const pct = (a, b) => a ? (b - a) / Math.abs(a) * 100 : 0;      // a에서 b로의 변화율(%)
   const sc = s => scoreOf(s, bare, LABG.obj);
   const scd = (a, b) => pct(sc(a), sc(b));                          // 기준 점수 변화율: +면 좋아짐
@@ -1559,7 +1569,7 @@ function build(id, ...segs) {
     const SR = [
       {k: "lv", lab: "레벨", key: c => c.lv, cell: c => txt(`Lv ${c.lv}`)},
       {k: "enh", lab: "강화", key: c => c.enh, cell: c => txt(`+${c.enh}`)},
-      ...t.slots.map((_, i) => ({k: "s" + i, lab: `${i + 1}번 칸`, sub: SLOTKO[D.slotDef[i]?.type] || "", key: c => c.slots[i], cell: c => ico(D.parts[c.slots[i]]?.icon, 24) + txt(pname(c.slots[i]))})),
+      ...t.slots.map((_, i) => ({k: "s" + i, lab: `${i + 1}번 칸`, sub: SLOTKO[D.slotDef[i]?.type] || "", key: c => c.slots[i], cell: c => ico(D.parts[c.slots[i]]?.icon, 24) + (pNoCalc(c.slots[i]) ? `<span class="tx2">${txt(pname(c.slots[i]))}<small class="nc">계산 안 됨</small></span>` : txt(pname(c.slots[i])))})),
       {k: "chips", lab: "칩", key: c => [...c.chips].sort((a, b) => a - b).join(), na: () => !t.chips.length, cell: c => !t.chips.length ? txt("칩 풀 없음") : c.chips.length ? txt(`<b>${c.chips.length}개</b> ${c.chips.map(cname).join(", ")}`) : txt("없음")},
       {k: "op", lab: "오퍼레이터", key: c => c.op, cell: c => OPBY[c.op] ? IMG(OPBY[c.op].head, "", "ico", 'width="24" height="24"') + txt(esc(strip(L(OPBY[c.op].name)))) : txt("없음")},
       ...Array.from({length: nPerk}, (_, i) => ({k: "p" + i, lab: `특전 ${i + 1}칸`, key: c => c.op ? `${c.op}:${c.perks[i] || 0}` : "-", na: c => !OPBY[c.op]?.slots[i],
@@ -1576,7 +1586,7 @@ function build(id, ...segs) {
     const objK = LABG.obj === "all" ? "_all" : LABG.obj;
     const RES = [...(LABG.obj === "all" ? [["_all", "종합 점수", 1, 2]] : []), ["edps", "기대 초당 피해", 1, 0], ["ehp", "유효 체력", 1, 0], ["pm", "파워 무브까지(초)", -1, 1]];
     const body = secRow(`결과${list.length > 1 ? ` <small>± 는 ${setName(st.ref)}(기준) 대비 · 초록이 가장 좋은 값</small>` : ""}`) + RES.map(r => valRow(r, "res" + (r[0] === objK ? " obj" : ""))).join("")
-      + secRow(`세팅 <small>칸을 누르면 바꿉니다${multi ? " · 색 테두리는 기준 세팅과 다른 곳" : ""}</small>`) + keep(SR.map(setRow))
+      + secRow(`세팅 <small>칸을 누르면 바꿉니다${multi ? " · 색 테두리는 기준 세팅과 다른 곳" : ""}${sets.some(c => c.slots.some(pNoCalc)) ? " · ‘계산 안 됨’ 부품은 결과 숫자에 들어가지 않습니다" : ""}</small>`) + keep(SR.map(setRow))
       + secRow(`<button type="button" class="linkbtn" data-act="full" data-fk="full" aria-expanded="${st.full}">${st.full ? "능력치 전부 접기" : "능력치 전부 보기"}</button>${st.full && st.est ? " <small>확정 값(가정 제외)</small>" : ""}`) + (st.full ? keep(STATROWS.map(r => valRow(r, "stat"))) : "");
     const tb = $("#cxt"); tb.style.minWidth = F + n * W + "px";
     tb.innerHTML = `<colgroup><col style="width:${F}px">${"<col>".repeat(n)}</colgroup>` + body + (hid ? secRow(`<small>모든 세팅이 같은 행 ${hid}개를 숨겼습니다.</small>`) : "");
@@ -1605,7 +1615,7 @@ function build(id, ...segs) {
     const q = info.filter(x => x.quant || x.condq || x.est), nq = info.filter(x => !(x.quant || x.condq || x.est));
     const rec = q.find(x => x.ok && !x.swap), recOn = rec && info.some(x => x.ok && !x.swap && x.d < rec.d - 0.005);
     const row = x => `<div class="cx-row ${x.cur ? "on" : ""} ${x.swap ? "dim" : ""}" data-act="pickp" data-id="${x.p}">${ico(x.pt?.icon, 40)}
-      <div class="b"><div><b>${L(x.pt?.name) || x.p}</b>${x.cur ? '<span class="cx-tag on">장착 중</span>' : ""}${x.est ? '<span class="cx-tag est">가정</span>' : ""}${recOn && x === rec ? '<span class="cx-tag rec">추천</span>' : ""}</div>
+      <div class="b"><div><b>${L(x.pt?.name) || x.p}</b>${x.cur ? '<span class="cx-tag on">장착 중</span>' : ""}${x.est ? '<span class="cx-tag est">가정</span>' : ""}${!(x.quant || x.condq || x.est) ? '<span class="cx-tag nc">계산 안 됨</span>' : ""}${recOn && x === rec ? '<span class="cx-tag rec">추천</span>' : ""}</div>
         <div class="cx-ds">${L(t.pdesc[x.p] || x.pt?.desc)}</div>
         <div class="cx-dl">${x.cur ? '<span class="muted">지금 낀 부품</span>' : x.swap ? `<span class="muted w">${x.other + 1}번 칸에 장착 중${x.ok ? " — 누르면 두 칸을 맞바꿉니다" : ""}</span>` : `<span class="muted">대신 끼면</span>${d3(cur, x.s)}`}</div>
         ${x.hasC ? `<div class="cx-dl"><span class="muted">조건이 맞을 때:</span>${objSpan(x.dC)}</div>` : ""}</div>
@@ -1702,6 +1712,14 @@ function build(id, ...segs) {
     const fr = sh.res; let html = sh.busy ? `<p style="margin:10px 0">${sh.busy}</p>` : "";
     if (fr) {
       const mine = scoreOf(stat({...c, tech: fr.tech ? maxTech : c.tech}, fr.all), bare, fr.obj), conds = condList(c);
+      const nc = [...new Set(t.slots.flat())].filter(pNoCalc), ns = ncSlots();
+      // 숫자 자료가 없는 부품은 순위에서 늘 0점: 그 칸은 1위도 아무 부품이나 들어간 것일 수 있다(예: 어스셰이커 전용 부품 4개)
+      // 조건부 효과만 있는 부품은 '조건부 효과가 늘 맞는다고 가정'을 끈 채로는 (따로 켜 두지 않은 한) 0점
+      const co = fr.all ? [] : [...new Set(t.slots.flat())].filter(p => { const pt = D.parts[p]; return pt && !pt.fx?.length && condOf(t, "p", p).length && !(st.est && estOfPart(t, p).length); });
+      if (nc.length || co.length) html += `<div class="cx-warn">${nc.length ? `<b>순위에 반영되지 않는 부품 ${nc.length}개</b> <span class="muted">(※ 표시)</span>
+        <p>${nc.map(p => pname(p)).join(", ")}</p>
+        <p>숫자 자료가 없어 늘 0점으로 계산됩니다. 그래서 <b>${ns.map(i => i + 1).join("·")}번 칸</b>은 1위 조합이라도 아무 부품이나 들어간 것일 수 있습니다. 이 칸은 부품 설명을 읽고 직접 고르세요.</p>` : ""}
+        ${co.length ? `<p>${nc.length ? "" : "<b>참고</b> "}조건이 맞을 때만 효과가 있는 부품(${co.map(p => pname(p)).join(", ")})은 위의 ‘조건부 효과가 늘 맞는다고 가정’을 켜야 점수에 들어갑니다.</p>` : ""}</div>`;
       html += `<p class="small" style="margin:8px 0 0"><b>${LOBJ[fr.obj]} 기준</b> · 조합 ${num(fr.total)}개를 따져 봤습니다${fr.tech ? " · 특성 공학 전부 최대 가정" : ""}${fr.all ? " · 조건부 효과 충족 가정" : ""}</p>
         <p class="small muted" style="margin:0">${fr.rows.length ? "굵은 글씨는 이 세팅의 지금 조합과 다른 곳입니다." : "계산할 수 있는 조합이 없습니다."}</p>` + fr.rows.map((r, i) => {
         const o = OPBY[r.op], d = pct(mine, r.score);
@@ -1709,10 +1727,10 @@ function build(id, ...segs) {
           && (!fr.tech || techKey(c) === techKey({tech: maxTech})) && (!fr.all || conds.every(x => c.cond[x.k]));
         const mark = (s, diff) => diff ? `<b>${s}</b>` : s;
         return `<div class="cx-res small"><div class="cx-rh"><b>${i + 1}위</b><button type="button" class="cx-btn" data-act="apply" data-n="${i}" data-fk="ap${i}" ${same ? "disabled" : ""}>${same ? "지금 조합" : "이 조합 적용"}</button></div>
-          <div>${r.slots.map((p, k) => mark(pname(p), p !== c.slots[k])).join(" / ")}</div>
+          <div>${r.slots.map((p, k) => mark(pname(p), p !== c.slots[k]) + (pNoCalc(p) ? '<span class="nc-mk">※</span>' : "")).join(" / ")}</div>
           ${fr.op ? `<div>${o ? `${mark("오퍼레이터 " + esc(strip(L(o.name))), r.op !== c.op)}: ${r.perks.map((p, k) => mark(esc(strip(L(o.items.find(x => x.id === p)?.name)) || "이름 없음"), r.op !== c.op || p !== c.perks[k])).join(" / ")}` : mark("오퍼레이터 없음", c.op !== 0)}</div>` : ""}
           <div class="cx-dl"><span>기대 초당 피해 <b>${num(r.s.edps, 0)}</b></span><span>유효 체력 <b>${num(r.s.ehp, 0)}</b></span><span>파워 무브 <b>${num(r.s.pm, 1)}초</b></span></div>
-          <div class="cx-dl">${same || !nz(d) ? '<span class="muted">지금 조합과 점수가 같음</span>' : `<span class="muted">지금보다</span>${objSpan(d)}`}${r.same ? `<span class="muted w">점수가 같은 조합 ${num(r.same)}개 더 있음</span>` : ""}</div></div>`; }).join("");
+          <div class="cx-dl">${same || !nz(d) ? '<span class="muted">지금 조합과 점수가 같음</span>' : `<span class="muted">지금보다</span>${objSpan(d)}`}${r.same ? `<span class="muted w">점수가 같은 조합 ${num(r.same)}개 더 있음${nc.length ? "(※ 부품만 다른 조합 포함)" : ""}</span>` : ""}</div></div>`; }).join("");
     }
     if (t.chips.length && !sh.busy) {   // 추천 칩: 이 세팅에 하나 더했을 때 기준 점수가 오르는 것
       const ls = t.chips.filter(id => D.chips[id] && !c.chips.includes(id)).map(id => { const ch = D.chips[id], cf = ch.cfx || []; if (!ch.fx?.length && !(st.condAll && cf.length) && !(st.est && ch.est?.length)) return null;
