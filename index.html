@@ -1080,8 +1080,7 @@ function clan(view = "", id = "", sub = "") {
     const row = m => { const ts = clTanks(m); return `<a class="cl-row" href="#clan/m/${m.id}"><span><b>${esc(m.name)}</b>${clRole(m) ? `<span class="cx-tag cl-role r${clRole(m)}">${CL_RN[clRole(m)]}</span>` : ""}<small>${ts.length ? `탱크 ${ts.length}대 · 20레벨 ${ts.filter(x => x.lv >= 20).length}대 · ${clWhen(m.tanks_at)} 갱신` : "탱크 기록 없음"}${clStale(m) ? ` · <span style="color:var(--hazard)">다시 올리기 필요</span>` : ""}</small></span><i aria-hidden="true">›</i></a>`; };
     const s = clSort(ms);
     body = `<div class="cl-bar"><span class="small muted">멤버 ${ms.length}명 · 탱크 기록 있음 ${ms.filter(m => Object.keys(m.tanks || {}).length).length}명</span><span class="row"><button type="button" class="cx-btn" id="clre">새로 고침</button><button type="button" class="btn" id="cladd">+ 멤버 추가</button></span></div>`
-      + (CL.d.roles_at ? `<p class="small muted" style="margin:4px 0 0">직급은 게임 클럽 정보에서 매시간 자동으로 맞춥니다(${clWhen(CL.d.roles_at)} 기준).</p>` : "")
-      + (CL.d.game_only?.length ? `<p class="small cx-warn">게임 클럽에는 있는데 이 명단에 없는 사람: <b>${CL.d.game_only.map(esc).join(", ")}</b> — 필요하면 ‘+ 멤버 추가’로 넣어 주세요.</p>` : "")
+      + (CL.d.roles_at ? `<p class="small muted" style="margin:4px 0 0">명단과 직급은 게임 클럽 정보에서 매시간 자동으로 맞춥니다(${clWhen(CL.d.roles_at)} 기준).</p>` : "")
       + CL_ROLES.map(([r, nm]) => { const g = s.filter(m => clRole(m) === r); return g.length ? `<h2 class="cl-h2">${nm}${r === 3 ? "" : ` ${g.length}명`}</h2><div class="cl-list">${g.map(row).join("")}</div>` : ""; }).join("");
   }
   app.innerHTML = head + nav + body;
