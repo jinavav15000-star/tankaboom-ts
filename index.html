@@ -1509,6 +1509,8 @@ const MODMAP = {HP:"hp", TankArmor:"ar", BaseDamage:"dmg", ClipReloadTime:"reloa
   EnergyPerSecond:"epS", EnergyPerHit:"epH", CritChance:"crit", CritDamageMultiplier:"critMul", MaxSpeed:"speed", EnginePower:"accel",
   TankRotation:"steer", TurretRotation:"turret", MainGunDamageFactor:"fMain", AbilityDamageFactor:"fAbil", SummonDamageFactor:"fSumm",
   RamDamageFactor:"fRam", DamageToAIFactor:"fAI", AimingSpeedFactor:"aim", Dispersion:"disp", DamageReduction:"dr"};
+// 능력치 하나가 두 피해에 같이 더해지는 것(미아 팬의 사랑, 행크 날려버려!)
+const MODSPREAD = {GeneralDamageModifier: ["MainGunDamageFactor", "AbilityDamageFactor"]};
 const ADDITIVE = new Set(["crit","fMain","fAbil","fSumm","fRam","fAI","dr"]);
 const STATROWS = [
   ["hp","내구도",1,0],["ar","장갑",1,0],["ehp","유효 체력",1,0],["dr","받는 피해 감소",1,"%"],["dmg","1발 피해",1,0],["fMain","주무장 피해 보정",1,"%"],
@@ -1526,7 +1528,7 @@ function baseStats(t, lv) {
 }
 function applyFx(b, fxs) {
   const r = {}, a = {};
-  for (const x of fxs) { const k = MODMAP[x.m]; if (!k) continue; r[k] = (r[k]||0) + x.r * (x.w ?? 1); a[k] = (a[k]||0) + x.a * (x.w ?? 1); }
+  for (const x of fxs) for (const m of MODSPREAD[x.m] || [x.m]) { const k = MODMAP[m]; if (!k) continue; r[k] = (r[k]||0) + x.r * (x.w ?? 1); a[k] = (a[k]||0) + x.a * (x.w ?? 1); }
   const s = {...b};
   for (const k of Object.keys(MODMAP).map(m => MODMAP[m])) {
     if (!(k in r) && !(k in a)) continue;
@@ -2253,7 +2255,7 @@ function fxLabel(x) {
   if (x.m === "ClipReloadTime" && !x.r && x.a) return `${nm} ${x.a > 0 ? "+" : ""}${num(x.a, 2)}초`;
   return `${nm} ${v}${x.kind === "active" ? ` (${num(x.dur)}초/쿨 ${num(x.cd)}초${x.w != null && x.w !== 1 ? `, 가동률 ${num(x.w * 100, 0)}%` : ""})` : ""}`;
 }
-const FACT = new Set(["CritChance","CritDamageMultiplier","MainGunDamageFactor","AbilityDamageFactor","SummonDamageFactor","RamDamageFactor","DamageToAIFactor"]);
+const FACT = new Set(["CritChance","CritDamageMultiplier","MainGunDamageFactor","AbilityDamageFactor","GeneralDamageModifier","SummonDamageFactor","RamDamageFactor","DamageToAIFactor"]);
 
 // ---------- 비교 ----------
 function compare(ids) {
