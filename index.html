@@ -190,6 +190,7 @@ dialog.lb img{max-width:100%;max-height:72vh;display:block;margin:0 auto}
 dialog.lb p{margin:10px 0 0;text-align:center}
 dialog.lb button{position:absolute;top:8px;right:10px;background:var(--steel-3);border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
 b.val{color:var(--ok);font-weight:700}
+.trn{display:inline-block;font-size:.78em;opacity:.72;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:4px;font-weight:400;white-space:nowrap}
 .ctl{margin-bottom:12px}
 .ctl>label,.ctl>.lab{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px}
 .ctl select{width:100%;background:var(--steel);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
@@ -2341,7 +2342,7 @@ function partGroup(p) {
 function parts() {
   const groups = {};
   Object.values(D.parts).forEach(p => (groups[partGroup(p)] ||= []).push(p));
-  const gname = g => g === "gear" ? "공용 장비(기어)" : g === "etc" ? "기타" : g[0] === "t" ? (TANK[g.slice(1)] ? strip(tname(TANK[g.slice(1)])) + " 전용" : g.slice(1)) : (D.manu[g.slice(1)] ? strip(manuname(g.slice(1))) + " 제조사" : g.slice(1));
+  const gname = g => g === "gear" ? "공용 장비(기어)" : g === "etc" ? "기타" : g === "mCHAMPION" ? "챔피언 부품(Variant 탱크용)" : g[0] === "t" ? (TANK[g.slice(1)] ? strip(tname(TANK[g.slice(1)])) + " 전용" : g.slice(1)) : (D.manu[g.slice(1)] ? strip(manuname(g.slice(1))) + " 제조사" : g.slice(1));
   // 이름이 번역된 부품이 절반도 안 되는 묶음(출시 예정 탱크용 등)은 맨 뒤 '아직 번역되지 않은 부품'으로 모은다
   const untr = g => groups[g].filter(p => named(p.name)).length * 2 < groups[g].length;
   const all = Object.keys(groups).sort((a,b) => (a==="gear"?-1:0) - (b==="gear"?-1:0) || a.localeCompare(b));
