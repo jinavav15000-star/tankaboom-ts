@@ -29,7 +29,7 @@
 }
 *{box-sizing:border-box}
 html{background:var(--steel)}
-body{margin:0;background:var(--steel);color:var(--ink);font:15px/1.6 var(--body);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
+body{margin:0;background:var(--steel);color:var(--ink);font:16px/1.6 var(--body);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:break-word}
 a{color:inherit}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--hazard);outline-offset:2px}
@@ -41,7 +41,7 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(30,47,61,.96);backdr
 .brand{font:22px/1 var(--display);letter-spacing:.5px;text-decoration:none;white-space:nowrap}
 .maker{display:inline-flex;align-items:center;gap:7px;padding:5px 13px 5px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(10,18,26,.45);font:500 14px/1 var(--body);color:var(--ink-3);white-space:nowrap;text-decoration:none}
 .maker svg{flex:none}
-.ver{font:600 12px/1 var(--body);color:var(--ink-3);white-space:nowrap;padding:5px 9px;border:1px solid var(--line);border-radius:6px}
+.ver{font:600 13px/1 var(--body);color:var(--ink-3);white-space:nowrap;padding:5px 9px;border:1px solid var(--line);border-radius:6px}
 .ver b{color:var(--ink);font-weight:700}
 .bver{display:none}
 .maker b{font:800 14px/1 var(--body);letter-spacing:.14em;color:var(--r4)}
@@ -54,7 +54,7 @@ header.top{position:sticky;top:0;z-index:20;background:rgba(30,47,61,.96);backdr
 nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
-nav.tabs a{flex:none;padding:9px 12px 11px;text-decoration:none;color:var(--ink-2);border-bottom:3px solid transparent;font-weight:500;font-size:14px}
+nav.tabs a{flex:none;padding:9px 9px 11px;text-decoration:none;color:var(--ink-2);border-bottom:3px solid transparent;font-weight:500;font-size:14px}
 nav.tabs a:hover{color:var(--ink)}
 nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--hazard)}
 nav.tabs a.warn{color:var(--hazard)}
@@ -67,7 +67,7 @@ h3{font:700 16px/1.4 var(--body);margin:0 0 6px}
 p{margin:0 0 10px}
 .lead{color:var(--ink-2);max-width:68ch;margin-top:10px}
 .muted{color:var(--ink-3)}
-.small{font-size:13px}
+.small{font-size:14.5px}
 .ph{font-style:normal;color:var(--hazard);background:rgba(242,194,48,.1);padding:0 4px;border-radius:3px;cursor:help}
 .hl{color:#7fd4ff}
 .unew{color:var(--hazard)} a[aria-current] .unew{color:inherit}
@@ -84,7 +84,7 @@ abbr.term{text-decoration:underline dotted;text-underline-offset:3px;cursor:help
 .g-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .g-2{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .g-3{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
-.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap;line-height:1.6}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap;line-height:1.6}
 .pill.r1{color:var(--r1);border-color:color-mix(in srgb,var(--r1) 50%,transparent)}
 .pill.r2{color:var(--r2);border-color:color-mix(in srgb,var(--r2) 50%,transparent)}
 .pill.r3{color:var(--r3);border-color:color-mix(in srgb,var(--r3) 50%,transparent)}
@@ -110,7 +110,7 @@ abbr.term{text-decoration:underline dotted;text-underline-offset:3px;cursor:help
 .tcard .md{color:var(--ink-3);font-size:13px}
 .tcard .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .tcard .stats b{display:block;font-size:16px}
-.tcard .stats span{font-size:12px;color:var(--ink-3)}
+.tcard .stats span{font-size:13px;color:var(--ink-3)}
 .tcard .badges{margin-top:10px}
 
 /* 상세 */
@@ -135,9 +135,9 @@ abbr.term{text-decoration:underline dotted;text-underline-offset:3px;cursor:help
 .slot{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
 .slot .opt{padding:6px 0;border-top:1px dashed var(--line)}
 .slot .opt:first-of-type{border-top:0}
-.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
 .tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-.tbl th{color:var(--ink-3);font-weight:500;font-size:13px;position:sticky;top:0;background:var(--steel-2)}
+.tbl th{color:var(--ink-3);font-weight:500;font-size:14px;position:sticky;top:0;background:var(--steel-2)}
 
 .tbl th{white-space:nowrap}
 .tbl td.n,.tbl th.n{text-align:right}
@@ -184,11 +184,11 @@ code,.mono{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--ink-2);word-br
 .skin:hover{border-color:var(--ink-3)}
 .skin .stage{aspect-ratio:1;margin-bottom:6px}
 .skin b{display:block;font-size:14px;line-height:1.3}
-.skin span{font-size:12px;color:var(--ink-3)}
+.skin span{font-size:13px;color:var(--ink-3)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .thumb{background:var(--steel-2);border:1px solid var(--line);border-radius:8px;padding:6px;cursor:zoom-in;font:inherit;color:inherit;text-align:left}
 .thumb img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:var(--steel);border-radius:5px}
-.thumb span{display:block;font-size:12px;line-height:1.3;margin-top:4px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb span{display:block;font-size:13px;line-height:1.3;margin-top:4px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mapcard{background:var(--steel-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .mapcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--steel)}
 .mapcard .in{padding:10px 12px}
@@ -199,17 +199,17 @@ dialog.lb img{max-width:100%;max-height:72vh;display:block;margin:0 auto}
 dialog.lb p{margin:10px 0 0;text-align:center}
 dialog.lb button{position:absolute;top:8px;right:10px;background:var(--steel-3);border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
 b.val{color:var(--ok);font-weight:700}
-.trn{display:inline-block;font-size:.78em;opacity:.72;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:4px;font-weight:400;white-space:nowrap}
+.trn{display:inline-block;font-size:13px;opacity:.72;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:4px;font-weight:400;white-space:nowrap}
 .ctl{margin-bottom:12px}
 .ctl>label,.ctl>.lab{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px}
 .ctl select{width:100%;background:var(--steel);border:1px solid var(--line);border-radius:8px;padding:7px 8px}
-.ctl .note{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.ctl .note{font-size:13px;color:var(--ink-2);margin-top:4px}
 .up-g{color:var(--ok)} .dn-r{color:var(--danger)}
 .btn{background:var(--hazard);color:var(--hazard-ink);border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 /* 탱크 상세 바로가기 */
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 4px}
-.toc button{font:inherit;font-size:13px;color:var(--ink-2);background:var(--steel-2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.toc button{font:inherit;font-size:14px;color:var(--ink-2);background:var(--steel-2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
 .toc button:hover{color:var(--ink);border-color:var(--hazard)}
 main h2,#sec-top{scroll-margin-top:120px}
 /* 세부 수치 */
@@ -218,32 +218,32 @@ details.vals summary{cursor:pointer;color:var(--ink-3);font-size:13px}
 details.vals table{margin-top:6px;border-collapse:collapse}
 details.vals.sub{margin-top:8px}
 details.vals td{font-size:13px;padding:3px 12px 3px 0;vertical-align:top}
-details.vals td code{color:var(--ink-3);font-size:12px}
+details.vals td code{color:var(--ink-3);font-size:13px}
 /* 통합 검색 */
 .findbtn{color:var(--ink-2);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .findbtn:hover{color:var(--ink);border-color:var(--hazard)}
 .hits{display:grid;gap:8px}
 .hit{display:flex;gap:10px;align-items:flex-start;text-decoration:none;background:var(--steel-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
 .hit:hover{border-color:var(--hazard)}
-.hit .k{flex:none;font-size:12px;color:var(--ink-3);width:64px;padding-top:2px}
+.hit .k{flex:none;font-size:13px;color:var(--ink-3);width:64px;padding-top:2px}
 .hit .b{min-width:0}
 /* 모바일 탱크 목록: 2열 작은 카드 */
 @media (max-width:600px){
   .bar .ver{display:none}
   .brand{display:flex;flex-direction:column;justify-content:center;gap:3px}
   .brand .bt{overflow:hidden;text-overflow:ellipsis}
-  .brand .bver:not([hidden]){display:block;font:600 12px/1 var(--body);letter-spacing:.02em;color:var(--ink-3)}
+  .brand .bver:not([hidden]){display:block;font:600 13px/1 var(--body);letter-spacing:.02em;color:var(--ink-3)}
   .g-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .g-cards .tcard{padding:8px}
   .g-cards .tcard .stage{height:86px;margin:-2px -2px 6px}
   .g-cards .tcard .stage img{padding:4px}
   .g-cards .tcard .nm{font-size:15.5px}
-  .g-cards .tcard .md{font-size:12px}
+  .g-cards .tcard .md{font-size:13px}
   .g-cards .tcard .badges{margin-top:6px;gap:4px}
   .g-cards .tcard .badges .opt-m{display:none}
   .g-cards .tcard .stats{gap:2px;margin-top:6px;padding-top:6px}
   .g-cards .tcard .stats b{font-size:13px}
-  .g-cards .tcard .stats span{font-size:12px}
+  .g-cards .tcard .stats span{font-size:13px}
 }
 td img.cell{width:44px;height:44px;object-fit:contain;vertical-align:middle;background:var(--steel);border-radius:4px}
 
@@ -255,10 +255,10 @@ td img.cell{width:44px;height:44px;object-fit:contain;vertical-align:middle;back
   .stat{grid-template-columns:96px 1fr 58px}
   .bar{gap:7px}
   .brand{font-size:16px;letter-spacing:0}
-  .maker{padding:4px 8px 4px 7px;font-size:12px;gap:4px}
+  .maker{padding:4px 8px 4px 7px;font-size:13px;gap:4px}
   .maker svg{width:14px;height:14px}
-  .maker b{font-size:12px;letter-spacing:.08em}
-  .lang button{padding:4px 6px;font-size:12.5px}
+  .maker b{font-size:13px;letter-spacing:.08em}
+  .lang button{padding:4px 6px;font-size:13px}
   .lfull{display:none} .lshort{display:inline}
   .brand{min-width:0;overflow:hidden;text-overflow:ellipsis}
 }
@@ -273,7 +273,7 @@ td img.cell{width:44px;height:44px;object-fit:contain;vertical-align:middle;back
 .pill .gl{text-decoration-color:currentColor}
 abbr.term,.ph,.gl{-webkit-tap-highlight-color:rgba(242,194,48,.25)}
 .note-top{color:var(--ink-2);max-width:68ch;margin:8px 0 0}
-.kv small{font-size:12px}
+.kv small{font-size:13px}
 .mcell{display:flex;align-items:center;gap:8px;min-width:104px}
 .mcell img{flex:none}
 .kv{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
@@ -286,7 +286,7 @@ abbr.term,.ph,.gl{-webkit-tap-highlight-color:rgba(242,194,48,.25)}
 .utabs a{text-decoration:none;padding:4px 12px}
 .utabs a[aria-current]{background:var(--hazard);color:var(--hazard-ink);border-color:var(--hazard)}
 .utabs a[aria-current] .muted,.utabs a[aria-current] .unew{color:inherit}
-.toc a{font-size:13px;color:var(--ink-2);background:var(--steel-2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;display:inline-flex;align-items:center}
+.toc a{font-size:14px;color:var(--ink-2);background:var(--steel-2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;display:inline-flex;align-items:center}
 .toc a:hover{color:var(--ink);border-color:var(--hazard)}
 dialog.lb .cap{margin:10px 0 0;text-align:center}
 dialog.lb .cap details{text-align:left}
@@ -332,11 +332,11 @@ dialog.lb .cap details{text-align:left}
 .cl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 14px;background:var(--steel-2);border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none}
 a.cl-row:hover{border-color:var(--hazard)}
 .cl-row b{overflow-wrap:anywhere}
-.cl-row small{display:block;color:var(--ink-3);font-size:12.5px;line-height:1.4}
+.cl-row small{display:block;color:var(--ink-3);font-size:13px;line-height:1.4}
 .cl-row i{font-style:normal;color:var(--ink-3);flex:none}
 .cl-name{font:26px/1.2 var(--display);overflow-wrap:anywhere;margin-top:4px}
 .cl-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-.cl-t th{text-align:left;color:var(--ink-3);font-weight:500;font-size:12.5px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.cl-t th{text-align:left;color:var(--ink-3);font-weight:500;font-size:13px;padding:4px 6px;border-bottom:1px solid var(--line)}
 .cl-t td{padding:7px 6px;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
 .cl-t th:not(:first-child),.cl-t td:not(:first-child){text-align:right;width:1%;white-space:nowrap}
 .cl-t td a{color:var(--ink)}
@@ -345,7 +345,7 @@ a.cl-row:hover{border-color:var(--hazard)}
 .cl-tk{margin-bottom:8px;padding:10px 12px}
 .cl-tk summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:44px}
 .cl-tk summary::-webkit-details-marker{display:none}
-.cl-tk summary small{display:block;color:var(--ink-3);font-size:12.5px}
+.cl-tk summary small{display:block;color:var(--ink-3);font-size:13px}
 .cl-tk summary .ico{flex:none;background:var(--steel);border-radius:6px}
 .cl-log{list-style:none;padding:0;margin:0;font-size:14px}
 .cl-log li{padding:6px 0;border-bottom:1px dashed var(--line)}
@@ -378,7 +378,7 @@ a.cl-ch:hover b{color:var(--hazard)}
 .cl-one small{display:block;color:var(--ink-3);font-size:13px}
 .cl-ch .ico{flex:none;background:var(--steel);border-radius:8px}
 .cl-ch b{font-size:16px}
-.cl-ch small{display:block;color:var(--ink-3);font-size:12.5px}
+.cl-ch small{display:block;color:var(--ink-3);font-size:13px}
 .cl-chips{display:flex;flex-wrap:wrap;gap:6px}
 .cl-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13px;background:var(--steel)}
 .cl-chip span{color:var(--ink-3);font-variant-numeric:tabular-nums}
@@ -399,12 +399,12 @@ a.cl-ch:hover b{color:var(--hazard)}
 .cl-er.on{opacity:1;border-color:var(--hazard)}
 .cl-er .cl-tn{grid-column:1/-1;flex-wrap:wrap}
 .cl-er.rd{border-color:var(--ok);opacity:1}
-.cl-old{color:var(--ink-3);font-size:12px;width:100%}
+.cl-old{color:var(--ink-3);font-size:13px;width:100%}
 .cl-photo{margin:0 0 14px}
 .cl-photo h3{font-size:16px;font-weight:700;margin-bottom:4px}
 .cl-file{display:inline-flex;align-items:center;min-height:46px;cursor:pointer}
 .cl-file.busy{opacity:.5;pointer-events:none}
-.cl-er label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-3)}
+.cl-er label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink-3)}
 .cl-er select,.cl-er input{min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--steel);color:var(--ink);font:inherit;font-size:16px;padding:0 8px;width:100%}
 .cl-save{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:flex-end;padding:10px 0;margin-top:10px;background:linear-gradient(transparent,var(--steel) 30%)}
 .cl-save .btn,.cl-save .cx-btn{min-height:46px;display:flex;align-items:center}
@@ -414,7 +414,7 @@ a.cl-ch:hover b{color:var(--hazard)}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .mlist a,.mlist .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 14px;background:var(--steel-2);border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:500}
 .mlist a:hover{border-color:var(--hazard)}
-.mlist small{display:block;color:var(--ink-3);font-weight:400;font-size:12.5px;line-height:1.4}
+.mlist small{display:block;color:var(--ink-3);font-weight:400;font-size:13px;line-height:1.4}
 .mlist i{font-style:normal;color:var(--ink-3);flex:none}
 .mrow .lang button{min-height:44px;padding:0 14px}
 
@@ -436,7 +436,7 @@ details.sec>summary{display:flex;align-items:center;gap:10px;min-height:56px;lis
 details.sec>summary::-webkit-details-marker{display:none}
 details.sec>summary::after{content:"";flex:none;margin:0 8px 4px auto;width:9px;height:9px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(45deg)}
 details.sec[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
-details.sec>summary small{font:400 13px/1.2 var(--body);color:var(--ink-3)}
+details.sec>summary small{font:400 14px/1.2 var(--body);color:var(--ink-3)}
 details.sec>summary:hover{color:var(--hazard)}
 details.sec>.body{padding:4px 0 22px}
 details.sec.grp>summary{font-size:19px;min-height:52px}
@@ -447,7 +447,7 @@ details.sec .body h3{margin-top:14px}
 .gstat{display:grid;grid-template-columns:minmax(96px,150px) 1fr auto;gap:0 10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
 .gstat .lab{color:var(--ink-2);font-size:14px}
 .gstat .v{font-weight:700;font-size:17px;text-align:right;min-width:56px}
-.gstat .rk{grid-column:1/-1;font-size:12.5px;color:var(--ink-3)}
+.gstat .rk{grid-column:1/-1;font-size:13px;color:var(--ink-3)}
 .gstat .rk b{color:var(--ink)}
 .sw{display:grid;gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px}
 .sw .g{color:var(--ok)} .sw .b{color:var(--danger)}
@@ -466,7 +466,7 @@ details.sec .body h3{margin-top:14px}
   .brand{display:flex;flex-direction:column;justify-content:center;min-height:44px}
   .cmp th a{display:inline-block;padding:12px 0}
   .btabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(22,36,48,.98);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  .btabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:12px;font-weight:500;line-height:1.2;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+  .btabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;font-size:13px;font-weight:500;line-height:1.2;color:var(--ink-2);text-decoration:none;white-space:nowrap}
   .btabs a svg{width:22px;height:22px}
   .btabs a[aria-current]{color:var(--hazard)}
   main,main.wrap{padding-top:20px;padding-bottom:calc(56px + 64px + env(safe-area-inset-bottom))}
@@ -526,7 +526,7 @@ details.sec .body h3{margin-top:14px}
 .cx-pill.r4{border-color:color-mix(in srgb,var(--r4) 60%,transparent)}
 .cx-ul{margin:0 0 12px;padding-left:18px;color:var(--ink-2)}
 .cx-ul li{margin-bottom:4px}
-.cx-tag{display:inline-block;font-size:12px;font-weight:700;padding:0 7px;border-radius:999px;line-height:1.6;white-space:nowrap;border:1px solid var(--line);color:var(--ink-2);vertical-align:1px}
+.cx-tag{display:inline-block;font-size:13px;font-weight:700;padding:0 7px;border-radius:999px;line-height:1.6;white-space:nowrap;border:1px solid var(--line);color:var(--ink-2);vertical-align:1px}
 b+.cx-tag,.pill+.cx-tag,.cx-tag+.cx-tag{margin-left:6px}
 .cx-tag.on{background:var(--hazard);color:var(--hazard-ink);border-color:var(--hazard)}
 .cx-tag.rec{border-color:var(--ok);color:var(--ok)}
@@ -534,13 +534,13 @@ b+.cx-tag,.pill+.cx-tag,.cx-tag+.cx-tag{margin-left:6px}
 .cx-tag.nc{border-style:dashed;color:var(--ink-3)}
 /* 계산 안 되는 부품: 숫자 자료가 없어 결과·순위에 0으로 들어가는 것 */
 .cx-cell .tx2{display:flex;flex-direction:column;min-width:0}
-.cx-cell small.nc,.nc-mk{font-size:11px;color:var(--ink-3);font-weight:400}
+.cx-cell small.nc,.nc-mk{font-size:13px;color:var(--ink-3);font-weight:400}
 .cx-warn{border:1px solid var(--hazard);border-radius:8px;padding:8px 10px;margin:10px 0 4px;font-size:13px;line-height:1.5;background:rgba(242,194,48,.08)}
 .cx-warn p{margin:4px 0 0}
 .cx-est{padding:10px 8px;border-bottom:1px solid var(--line)}
 #cx .cx-estt{min-height:44px;margin:0 0 6px;font-weight:500}
 #cx .cx-estt input{width:20px;height:20px}
-.cx-dl{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:12px;line-height:1.5}
+.cx-dl{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:13px;line-height:1.5}
 .cx-dl span{white-space:nowrap}
 .cx-dl span.w{white-space:normal}
 .cx-below{margin-top:12px}
@@ -557,7 +557,7 @@ button.cx-h{cursor:pointer}
 button.cx-h:hover{background:var(--steel-2)}
 .cx-h .nm{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;font-size:15px}
 .cx-h .nm i{font-style:normal;color:var(--ink-2);font-size:18px;line-height:1}
-.cx-h .sub{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:20px;font-size:12px}
+.cx-h .sub{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:20px;font-size:13px}
 .cx-h .sub .cx-tag{margin:0}
 .cx-h.ref{box-shadow:inset 0 3px 0 var(--hazard)}
 .cx-bdw{overflow-x:auto;background:var(--steel-2);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
@@ -565,15 +565,15 @@ button.cx-h:hover{background:var(--steel-2)}
 .cx-t th,.cx-t td{border-bottom:1px solid var(--line);vertical-align:middle;text-align:left}
 .cx-t td{padding:3px 4px;border-left:1px solid rgba(59,86,108,.55);font-size:14px}
 .cx-r>th{position:sticky;left:0;z-index:1;background:var(--steel-2);padding:6px 6px 6px 10px;font-size:13px;font-weight:500;color:var(--ink-2);line-height:1.35}
-.cx-r>th small{display:block;font-size:12px;font-weight:400;color:var(--ink-3)}
+.cx-r>th small{display:block;font-size:13px;font-weight:400;color:var(--ink-3)}
 .cx-sec>th{padding:0;background:var(--steel);font-size:13px;font-weight:700;color:var(--ink)}
 .cx-sec>th>span{position:sticky;left:0;display:inline-block;padding:9px 10px}
-.cx-sec small{margin-left:4px;font-size:12px;font-weight:400;color:var(--ink-3)}
+.cx-sec small{margin-left:4px;font-size:13px;font-weight:400;color:var(--ink-3)}
 .cx-sec .linkbtn{min-height:44px;margin:-9px 0;font-weight:700}
 .cx-r.res td,.cx-r.stat td{padding:6px 8px}
 .cx-r .v{display:block;font-weight:500}
-.cx-r .pc{display:block;font-size:12px;font-weight:400}
-.cx-r .bk{display:block;font-size:12px;font-weight:400;color:var(--ink-3);line-height:1.35}
+.cx-r .pc{display:block;font-size:13px;font-weight:400}
+.cx-r .bk{display:block;font-size:13px;font-weight:400;color:var(--ink-3);line-height:1.35}
 .cx-r.res .v{font-size:16px;font-weight:700}
 .cx-r.res.obj .v{font-size:19px}
 .cx-r.res.obj>th{color:var(--ink);font-weight:700;background:linear-gradient(rgba(242,194,48,.09),rgba(242,194,48,.09)),var(--steel-2)}
@@ -591,9 +591,9 @@ button.cx-cell:hover{border-color:var(--ink-3);background:rgba(255,255,255,.04)}
 .cx-r.same .v{font-weight:400}
 /* 창 안 요약 */
 .cx-sumv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cx-m .k{display:block;font-size:12px;color:var(--ink-2)}
+.cx-m .k{display:block;font-size:13px;color:var(--ink-2)}
 .cx-m b{font-size:15px;line-height:1.25}
-.cx-m .d{font-size:12px;white-space:nowrap}
+.cx-m .d{font-size:13px;white-space:nowrap}
 .cx-mini{margin-top:6px}
 .cx-res{border-top:1px dashed var(--line);padding:10px 0;margin-top:8px}
 .cx-rh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
@@ -625,7 +625,7 @@ button.cx-cell:hover{border-color:var(--ink-3);background:rgba(255,255,255,.04)}
 .cx-menu{display:grid;gap:8px;padding:8px 0}
 .cx-menu button{display:block;min-height:56px;padding:8px 14px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--steel-3);color:var(--ink);cursor:pointer;font:inherit}
 .cx-menu button:not(:disabled):hover{border-color:var(--hazard)}
-.cx-menu small{display:block;font-size:12.5px;color:var(--ink-2)}
+.cx-menu small{display:block;font-size:13px;color:var(--ink-2)}
 @media (max-width:760px){
   .cx-tblw{margin-left:-16px;margin-right:-16px}
   .cx-hdw,.cx-bdw{border-left:0;border-right:0;border-radius:0}
@@ -642,6 +642,28 @@ button.cx-cell:hover{border-color:var(--ink-3);background:rgba(255,255,255,.04)}
 @media (max-width:400px){
   .cx-mini .cx-m b,.cx-mini .cx-m .d{display:block;line-height:1.3}
 }
+
+/* 전투 규칙(01-01) */
+.rule-f{font-size:17px;line-height:1.7;margin:0 0 10px}
+.rule-f b{color:var(--hazard);font-weight:700}
+.rule-ex{border-left:3px solid var(--hazard);padding:2px 0 2px 12px;margin:0;color:var(--ink-2)}
+.rule-ex b{color:var(--ink)}
+.bon{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline;margin:0}
+.bon dt{font-weight:700;color:var(--ok);text-align:right;white-space:nowrap}
+.bon dd{margin:0;padding-bottom:7px;min-width:0}
+.bon dd span{color:var(--ink-3);font-size:14px;display:block}
+.dkl{display:grid;gap:0 24px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.dkl>a{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;min-height:60px}
+.dkl img{flex:none;width:64px;height:40px;object-fit:contain}
+.dkl b{display:block}
+.dkl span{display:block;color:var(--ink-2);font-size:14.5px;line-height:1.45}
+.dkl i{font-style:normal;color:var(--hazard)}
+a.pill.dk{text-decoration:none;min-height:26px}
+.dk-ability{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.dk-summon{color:var(--r2);border-color:color-mix(in srgb,var(--r2) 50%,transparent)}
+.lgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.lgs li{text-align:center;font-size:14.5px}
+.lgs img{display:block;margin:0 auto 4px;width:64px;height:64px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -669,6 +691,7 @@ button.cx-cell:hover{border-color:var(--ink-3);background:rgba(255,255,255,.04)}
       <a href="#skins">스킨</a>
       <a href="#modes">모드·맵</a>
       <a href="#growth">제조사·보상</a>
+      <a href="#rules">전투 규칙</a>
       <a href="#score">점수·MVP</a>
       <a href="#hidden" class="warn">미공개·출시 예정</a>
       <a href="#gallery">이미지</a>
@@ -693,7 +716,7 @@ button.cx-cell:hover{border-color:var(--ink-3);background:rgba(255,255,255,.04)}
   </div>
 </div>
 <dialog class="lb" id="lb"><button type="button" id="lbx">닫기</button><img id="lbimg" alt=""><div id="lbcap" class="cap"></div></dialog>
-<script src="data.js"></script>
+<script src="data.js?v=164e135c"></script>
 <script>
 "use strict";
 const D = window.DB;
@@ -858,7 +881,7 @@ function spark(pts, w=260, h=64) {
 }
 
 // ---------- 라우터 ----------
-const ROUTES = {"": home, tanks, t: tankDetail, build, compare, skills, parts, chips, operators, skins, modes, growth, hidden, gallery, score, find, more, glossary, clan};
+const ROUTES = {"": home, tanks, t: tankDetail, build, compare, skills, parts, chips, operators, skins, modes, growth, hidden, gallery, score, find, more, glossary, clan, rules};
 const BTAB = {"": "home", tanks: "tanks", t: "tanks", build: "build", hidden: "hidden"};   // clan도 더보기   // 하단 탭: 나머지 화면은 전부 '더보기'
 let lastRoute = null;
 function render() {
@@ -873,7 +896,7 @@ function render() {
   document.querySelectorAll("#btabs a").forEach(a => a.dataset.tab === bt ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   // 위쪽 메뉴가 옆으로 밀려 있으면, 지금 메뉴가 보이게 당겨 온다
   { const nv = document.querySelector("nav.tabs"), on = nv.querySelector("a[aria-current]");
-    if (on && (on.offsetLeft < nv.scrollLeft || on.offsetLeft + on.offsetWidth > nv.scrollLeft + nv.clientWidth)) nv.scrollLeft = Math.max(0, on.offsetLeft - 16); }
+    if (on) { const a = on.getBoundingClientRect(), b = nv.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) nv.scrollLeft += a.left - b.left - 16; } }
   syncLang();
   if (lastRoute !== h) { if (!h.includes("?")) window.scrollTo(0, 0); lastRoute = h; }
 }
@@ -907,7 +930,7 @@ function home() {
       <a class="cta" href="#hidden">출시 예정 탱크·모드<i aria-hidden="true">→</i></a>
     </div>
     <form class="hsearch" id="hsearch" role="search"><input type="search" id="hq" placeholder="탱크·부품·칩 이름으로 찾기" aria-label="통합 검색" enterkeyhint="search"><button type="submit" class="btn ghost">찾기</button></form>
-    <a class="firstlink" href="#glossary">용어 풀이</a>
+    <p class="firstlinks"><a class="firstlink" href="#rules">전투 규칙</a> <a class="firstlink" href="#glossary">용어 풀이</a></p>
   </section>
   <div class="lineup" aria-hidden="true">${lineup.map((t,i) => `<span style="animation-delay:${i*40}ms;display:inline-block;flex:none">${IMG(t.imgQ, "", "ico", 'width="96" height="96"')}</span>`).join("")}</div>
 
@@ -926,7 +949,7 @@ function home() {
 
   <div class="home-links"><h2>바로가기</h2>
   <div class="grid g-3">
-    ${[["#build","조합 실험실"],["#compare","탱크 비교"],["#skills","파워 무브·특성"],["#chips","칩"],["#growth","제조사·보상"],["#glossary","용어 풀이"]].map(([h,a]) => `<a class="panel" style="text-decoration:none" href="${h}"><h3 style="margin:0">${a}</h3></a>`).join("")}
+    ${[["#build","조합 실험실"],["#compare","탱크 비교"],["#skills","파워 무브·특성"],["#chips","칩"],["#rules","전투 규칙"],["#growth","제조사·보상"]].map(([h,a]) => `<a class="panel" style="text-decoration:none" href="${h}"><h3 style="margin:0">${a}</h3></a>`).join("")}
   </div></div>
 
   <div class="facts">
@@ -956,6 +979,7 @@ function more() {
     ${item("#skins", "스킨", cnt(D.skins) + "개")}
   </div></section>
   <section class="mgroup"><h2>규칙</h2><div class="mlist">
+    ${item("#rules", "전투 규칙", "피해 계산 · 치명타 · 원소 · 시즌 초기화")}
     ${item("#modes", "모드·맵", "게임 모드와 맵 그림")}
     ${item("#score", "점수 규칙", "점수와 MVP가 정해지는 방식")}
     ${item("#growth", "제조사·보상", "제조사 기술, 리그, 메달")}
@@ -1258,7 +1282,89 @@ function glossary() {
   <div class="grid g-2">${GLOSS.map(([k]) => card(k, glossText(k))).join("")}</div>
   <h2>게임 용어집 <span class="small muted">${(D.terms || []).length}개 · 게임 문구 그대로</span></h2>
   <div class="grid g-2">${(D.terms || []).map(x => card(strip(L(x.name)), strip(L(x.desc)))).join("")}</div>
-  <p style="margin-top:16px"><a href="#skills">원소별 누적 수치 표는 ‘파워 무브·특성’ 화면 아래쪽에 있습니다</a></p>`;
+  <p style="margin-top:16px"><a href="#rules/element">원소가 가득 차면 생기는 일은 ‘전투 규칙’에 있습니다</a></p>`;
+}
+
+// ---------- 전투 규칙(01-01) ----------
+// 공격마다 붙는 피해 종류(build.py의 DMG). main·none은 능력 보너스가 안 붙는 공격이다
+const DK = {ability: "능력 피해", summon: "배치물 피해", main: "주포 피해"};
+const dkName = (t, x) => x.what === "skill" ? L(t.skill.name) : x.what === "trait" ? L(t.trait.name) : L((D.parts[x.what] || {}).name);
+const dkPill = (t, what) => { const x = (t.dmgKinds || []).find(k => k.what === String(what)); return x && DK[x.kind] ? `<a class="pill dk dk-${x.kind}" href="#rules/${x.kind === "main" ? "tanks" : "bonus"}">${DK[x.kind]}</a>` : ""; };
+const elements = () => { const o = []; (D.elements || []).forEach(e => { if (!o.some(x => x.type === e.type)) o.push(e); }); return o; };
+const ELSTATE = {Fire: "Burn", Frost: "Freeze", Electric: "Malfunction", Plasma: "PlasmaExplosion"};
+function rules(sec) {
+  const rel = D.tanks.filter(t => t.dmgKinds).sort((a, b) => strip(tname(a)).localeCompare(strip(tname(b)), "ko"));
+  const has = (t, k) => t.dmgKinds.some(x => x.kind === k);
+  const pc = v => "+" + num(v * 100) + "%";
+  // 보너스 목록은 자료(fx·cfx)에서 그대로 뽑는다
+  const bonus = m => {
+    const out = [], parts = new Map();
+    D.tech.forEach(x => { const f = (x.levels[x.levels.length - 1].mod.fx || []).find(f => f.m === m); if (f) out.push([f.a || f.r, L(x.name), `공용 기술 ${x.levels.length}단계까지 올렸을 때`]); });
+    D.operators.forEach(o => { const add = (f, n, c) => out.push([f.a || f.r, n, `${strip(L(o.name))} ${c}`]);
+      o.items.forEach(i => { const sk = strip(L(i.name)) === strip(L(o.skill.name));
+        (i.fx || []).filter(f => f.m === m).forEach(f => add(f, L(i.name), "특전"));
+        if (named(i.name)) (i.cfx || []).filter(f => f.m === m).forEach(f => add(f, L(i.name), (sk ? "스킬" : "특전") + " · " + esc(f.label))); }); });
+    Object.values(D.parts).forEach(p => (p.fx || []).filter(f => f.m === m).forEach(f => { const own = rel.filter(t => t.slots.flat().map(String).includes(String(p.id))); if (!own.length) return;
+      const k = L(p.name); if (!parts.has(k)) parts.set(k, {f, own: new Set()}); own.forEach(t => parts.get(k).own.add(strip(tname(t)))); }));
+    parts.forEach((v, k) => out.push([v.f.a || v.f.r, k, `부품 · ${v.f.kind === "active" ? "누르면 다음 한 발 · " : ""}${[...v.own].map(esc).join(", ")}`]));
+    Object.values(D.chips).forEach(c => { (c.fx || []).filter(f => f.m === m).forEach(f => out.push([f.a || f.r, L(c.name), "칩"])); if (m === "AbilityDamageFactor" && String(c.id) === "36073") out.push([.5, L(c.name), "칩 · 대신 주무장을 못 쏨"]); });
+    return `<dl class="bon">${out.sort((a, b) => a[0] - b[0]).map(([v, n, w]) => `<dt>${pc(v)}</dt><dd>${n}<span>${w}</span></dd>`).join("")}</dl>`;
+  };
+  const row = (t, kinds) => `<a href="#t/${t.id}">${IMG(t.imgQ || t.img, "")}<div><b>${tname(t)}</b>${t.dmgKinds.filter(x => kinds.includes(x.kind)).map(x => `<span>${dkName(t, x)} · ${esc(x.note)}${/^\d+$/.test(x.what) ? ' <i>이 부품을 꼈을 때만</i>' : ""}</span>`).join("")}</div></a>`;
+  const ab = rel.filter(t => has(t, "ability")), su = rel.filter(t => has(t, "summon")), no = rel.filter(t => !has(t, "ability"));
+  const TOC = [["damage", "피해 계산"], ["bonus", "보너스 종류"], ["tanks", "탱크별 피해 종류"], ["crit", "치명타"], ["element", "원소"], ["energy", "에너지"], ["season", "시즌"]];
+  app.innerHTML = `<h1>전투 규칙</h1>
+  <p class="note-top">게임 ${esc(D.build.version)} 기준입니다.</p>
+  <nav class="toc" aria-label="바로가기">${TOC.map(([k, n]) => `<button type="button" data-to="ru-${k}">${n}</button>`).join("")}</nav>
+
+  <h2 id="ru-damage">피해 계산</h2>
+  <div class="grid g-2">
+    <section class="panel"><h3>주포 한 발</h3><p class="rule-f">포탄 피해 × <b>(1 + 보너스 합)</b> × 치명타면 1.5</p>
+      <p class="rule-ex">1,000짜리 포탄에 주무장 피해 +3%와 모든 피해 +10%가 있으면 1,000 × 1.13 = <b>1,130</b>. 치명타면 <b>1,695</b>.</p></section>
+    <section class="panel"><h3>능력 피해</h3><p class="rule-f">탱크 공격력 × 기술 배율 × <b>(1 + 보너스 합)</b></p>
+      <p class="rule-ex">능력 피해 +3%, +5%, +20%를 같이 쓰면 <b>+28%</b>. 2,000짜리 미사일이 2,560이 됩니다.</p></section>
+  </div>
+  <p style="margin-top:12px">보너스는 서로 곱하지 않고 <b>더합니다</b>. 상대에게 받는 피해 감소가 있으면 마지막에 줄어듭니다. 이름이 적힌 기술 하나만 올리는 부품(예: 메가포스 대포 +30%)은 따로 곱합니다.</p>
+
+  <h2 id="ru-bonus">보너스 종류</h2>
+  <p>보너스는 이름이 같은 피해에만 붙습니다. ‘능력 피해’를 올려도 주포 일반 사격은 그대로입니다.</p>
+  <div class="grid g-2">
+    <section class="panel"><h3>모든 피해 <span class="small muted">주포와 능력 피해에 같이 붙음</span></h3>${bonus("GeneralDamageModifier")}</section>
+    <section class="panel"><h3>주포 피해 <span class="small muted">주무장 사격</span></h3>${bonus("MainGunDamageFactor")}</section>
+    <section class="panel"><h3>능력 피해 <span class="small muted">아래 탱크 ${ab.length}대의 기술</span></h3>${bonus("AbilityDamageFactor")}</section>
+    <section class="panel"><h3>배치물 피해 <span class="small muted">헬기 · 포탑 · 드론 · 미끼</span></h3>${bonus("SummonDamageFactor")}</section>
+    <section class="panel"><h3>충돌 피해 <span class="small muted">들이받기</span></h3>${bonus("RamDamageFactor")}</section>
+  </div>
+  <p class="small muted" style="margin-top:10px">부품은 늘 붙거나 눌러서 쓰는 것만 적었습니다. 조건이 있는 부품은 탱크 화면의 부품 설명에 있습니다.</p>
+
+  <h2 id="ru-tanks">능력 피해가 있는 탱크 <span class="small muted">${ab.length}대</span></h2>
+  <p>능력 피해 보너스를 올리면 아래 공격이 세집니다.</p>
+  <div class="dkl">${ab.map(t => row(t, ["ability"])).join("")}</div>
+  <h2>배치물 피해가 있는 탱크 <span class="small muted">${su.length}대</span></h2>
+  <div class="dkl">${su.map(t => row(t, ["summon"])).join("")}</div>
+  <h2>능력 피해가 없는 탱크 <span class="small muted">${no.length}대</span></h2>
+  <p>능력 피해 보너스를 올려도 딜이 늘지 않습니다.</p>
+  <div class="dkl">${no.map(t => row(t, ["main", "none", "summon"])).join("")}</div>
+
+  <h2 id="ru-crit">치명타</h2>
+  <div class="grid g-2">
+    <section class="panel"><h3>약점을 맞히면 무조건</h3><p style="margin:0">탱크 뒤쪽 노란 부분처럼 장갑이 얇은 곳을 맞히면 바로 치명타입니다. 정확히는 맞은 곳 장갑 두께의 2배가 포탄 관통력보다 작을 때입니다.</p></section>
+    <section class="panel"><h3>나머지는 확률</h3><p style="margin:0">약점이 아니면 내 치명타 확률에서 상대의 치명타 저항을 뺀 확률로 치명타가 됩니다.</p></section>
+  </div>
+  <p style="margin-top:12px">치명타는 기본 1.5배입니다. 치명타 피해 보너스는 여기에 더합니다. 예: +5%면 1.55배.</p>
+
+  <h2 id="ru-element">원소</h2>
+  <p>같은 원소가 ${num(elements()[0].max)}까지 쌓이면 터지고 다시 0이 됩니다. ${num(elements()[0].recDelay)}초 동안 더 쌓이지 않으면 1초에 ${num(elements()[0].recSpeed)}씩 줄어듭니다.</p>
+  <div class="grid g-2">${elements().map(e => { const a = TERMBY[ELTERM[e.type]], b = TERMBY[ELSTATE[e.type]]; return `<section class="panel"><h3>${a ? esc(strip(L(a.name))) : esc(e.type)}${b ? ` → ${esc(strip(L(b.name)))}` : ""}</h3><p style="margin:0">${b ? esc(strip(L(b.desc))) : ""}</p></section>`; }).join("")}</div>
+
+  <h2 id="ru-energy">에너지</h2>
+  <p>죽어도 모아 둔 에너지는 사라지지 않습니다. 부활하면 죽기 전 에너지로 다시 시작합니다.</p>
+
+  <h2 id="ru-season">시즌</h2>
+  <p>시즌은 매달 1일 오후 6시(한국 시간)에 바뀝니다. 트로피를 1,000개 이상 모은 탱크는 이때 트로피가 일부 깎이고, 시즌 트로피는 0이 됩니다.</p>`;
+  const go = k => document.getElementById("ru-" + k)?.scrollIntoView({block: "start"});
+  app.querySelector(".toc").addEventListener("click", ev => { const b = ev.target.closest("[data-to]"); if (b) go(b.dataset.to.slice(3)); });
+  if (sec) setTimeout(() => go(sec), 60);
 }
 
 // ---------- 탱크 목록 ----------
@@ -1414,8 +1520,8 @@ function tankDetail(id) {
   <div class="grid g-2" style="margin-top:14px">
     ${glance(t)}
     <section class="panel" style="--rc:${RC[t.rarity]}">
-      <div class="ability"><div class="ttl">${IMG(t.skillIcon, t.skill.name && L(t.skill.name))}<span class="pill">${G("파워 무브")}</span><b>${L(t.skill.name) || "–"}</b></div><p>${L(t.skill.desc) || '<span class="muted">설명 없음</span>'}</p>${dispTable(t.skill.disp)}</div>
-      <div class="ability"><div class="ttl">${IMG(t.traitIcon, t.trait.name && L(t.trait.name))}<span class="pill">${G("고유 특성")}</span><b>${L(t.trait.name) || "–"}</b></div><p>${L(t.trait.desc) || '<span class="muted">설명 없음</span>'}</p>${dispTable(t.trait.disp)}</div>
+      <div class="ability"><div class="ttl">${IMG(t.skillIcon, t.skill.name && L(t.skill.name))}<span class="pill">${G("파워 무브")}</span><b>${L(t.skill.name) || "–"}</b>${dkPill(t, "skill")}</div><p>${L(t.skill.desc) || '<span class="muted">설명 없음</span>'}</p>${dispTable(t.skill.disp)}</div>
+      <div class="ability"><div class="ttl">${IMG(t.traitIcon, t.trait.name && L(t.trait.name))}<span class="pill">${G("고유 특성")}</span><b>${L(t.trait.name) || "–"}</b>${dkPill(t, "trait")}</div><p>${L(t.trait.desc) || '<span class="muted">설명 없음</span>'}</p>${dispTable(t.trait.disp)}</div>
       ${w ? `<div class="ability" style="margin-bottom:0"><div class="ttl">${IMG(w.icon, L(w.name))}<span class="pill">주무장</span><b>${L(w.name)}</b></div><p style="margin-bottom:0">${L(w.desc)}</p></div>` : ""}
     </section>
   </div>
@@ -1428,7 +1534,7 @@ function tankDetail(id) {
     </div>`)}
 
   ${sec("parts", "부품", partN ? partN + "개" : "", `<p class="small muted">${esc(glossText("부품"))}</p>
-  <div class="grid g-3">${t.slots.map((s, i) => `<div class="slot"><h3>${slotLabel(i, true)}</h3>${s.map(pid => { const pt = D.parts[pid]; return pt ? `<div class="opt">${IMG(pt.icon, L(pt.name), "ico", 'width="40" height="40" style="float:right;margin-left:8px"')}<b>${L(pt.name) || '<span class="muted">이름 없음(미번역)</span>'}</b><div class="small">${L(t.pdesc[pid] || pt.desc)}</div><div class="small muted">${costs(pt.cost)}</div></div>` : `<div class="opt muted">#${pid}</div>`; }).join("")}</div>`).join("") || '<p class="muted">부품 정보 없음</p>'}</div>`, wide)}
+  <div class="grid g-3">${t.slots.map((s, i) => `<div class="slot"><h3>${slotLabel(i, true)}</h3>${s.map(pid => { const pt = D.parts[pid]; return pt ? `<div class="opt">${IMG(pt.icon, L(pt.name), "ico", 'width="40" height="40" style="float:right;margin-left:8px"')}<b>${L(pt.name) || '<span class="muted">이름 없음(미번역)</span>'}</b><div class="small">${L(t.pdesc[pid] || pt.desc)}</div><div class="small muted">${costs(pt.cost)} ${dkPill(t, pid)}</div></div>` : ""; }).join("")}</div>`).join("") || '<p class="muted">부품 정보 없음</p>'}</div>`, wide)}
 
   ${sec("fire", "사격 자세히", "", `<div class="grid g-3">
     <div class="panel"><dl class="kv">
@@ -2339,26 +2445,17 @@ function skills() {
   app.innerHTML = `<h1>파워 무브·특성</h1>
   <p class="note-top">${G("파워 무브")}: ${esc(glossText("파워 무브"))} ${G("고유 특성")}: ${esc(glossText("고유 특성"))}</p>
   <div class="filters"><input type="search" id="q" placeholder="파워 무브·특성 이름이나 설명 검색" aria-label="검색"><span class="count" id="cnt"></span></div>
-  <nav class="toc" aria-label="바로가기"><button type="button" data-to="sec-el">원소 효과</button><a href="#glossary">용어 풀이</a></nav>
+  <nav class="toc" aria-label="바로가기"><a href="#rules">전투 규칙</a><a href="#rules/element">원소 효과</a><a href="#glossary">용어 풀이</a></nav>
   <div class="grid g-2" id="list"></div>`;
-  app.querySelector(".toc").addEventListener("click", ev => { const b = ev.target.closest("[data-to]"); if (b) document.getElementById(b.dataset.to)?.scrollIntoView({block: "start"}); });
   const draw = () => {
     const q = $("#q").value.trim().toLowerCase();
-    const ts = D.tanks.filter(t => !q || strip([L(t.name), L(t.skill.name), L(t.skill.desc), L(t.trait.name), L(t.trait.desc), t.model].join(" ")).toLowerCase().includes(q));
+    const ts = [...D.tanks].sort((a, b) => isUpcoming(a) - isUpcoming(b)).filter(t => !q || strip([L(t.name), L(t.skill.name), L(t.skill.desc), L(t.trait.name), L(t.trait.desc), t.model].join(" ")).toLowerCase().includes(q));
     $("#cnt").textContent = ts.length + "대";
     $("#list").innerHTML = ts.map(t => `<section class="panel" style="--rc:${RC[t.rarity]}"><div class="row" style="justify-content:space-between"><a href="#t/${t.id}" class="row" style="font:20px var(--display);text-decoration:none">${IMG(t.imgQ, "", "ico", 'width="44" height="44"')}${tname(t)}</a><span class="row">${rPill(t.rarity)}<span class="pill">${rolename(t.role)}</span>${stPill(t)}</span></div>
-      <div class="ability" style="margin-top:10px"><div class="ttl">${IMG(t.skillIcon, L(t.skill.name))}<span class="pill">파워 무브</span><b>${L(t.skill.name)}</b></div><p class="small">${L(t.skill.desc)}</p></div>
-      <div class="ability" style="margin-bottom:0"><div class="ttl">${IMG(t.traitIcon, L(t.trait.name))}<span class="pill">고유 특성</span><b>${L(t.trait.name)}</b></div><p class="small">${L(t.trait.desc)}</p></div></section>`).join("") || '<div class="empty">결과 없음</div>';
+      <div class="ability" style="margin-top:10px"><div class="ttl">${IMG(t.skillIcon, L(t.skill.name))}<span class="pill">파워 무브</span><b>${L(t.skill.name)}</b>${dkPill(t, "skill")}</div><p class="small">${L(t.skill.desc)}</p></div>
+      <div class="ability" style="margin-bottom:0"><div class="ttl">${IMG(t.traitIcon, L(t.trait.name))}<span class="pill">고유 특성</span><b>${L(t.trait.name)}</b>${dkPill(t, "trait")}</div><p class="small">${L(t.trait.desc)}</p></div></section>`).join("") || '<div class="empty">결과 없음</div>';
   };
   $("#q").addEventListener("input", draw); draw();
-  const els = [];
-  (D.elements || []).forEach(e => { if (!els.some(x => x.type === e.type)) els.push(e); });
-  app.insertAdjacentHTML("beforeend", `<h2 id="sec-el">원소 효과</h2>
-  <p class="small muted">${G("원소 누적")}: ${esc(glossText("원소 누적"))}</p>
-  <div class="panel scroll"><table class="tbl"><tr><th>원소</th><th class="n">가득 참</th><th class="n">감소 시작</th><th class="n">초당 감소</th><th class="n">가득 차면 피해</th><th>설명</th></tr>${els.map(e => { const tm = TERMBY[ELTERM[e.type]];
-    return `<tr><td><b>${tm ? esc(L(tm.name)) : esc(e.type)}</b></td><td class="n">${num(e.max)}</td><td class="n">${num(e.recDelay)}초 뒤</td><td class="n">${num(e.recSpeed)}</td><td class="n">${e.fullHp ? "최대 체력 " + num(e.fullHp * 100) + "%" : "–"}</td><td class="small">${tm ? esc(L(tm.desc)) : ""}</td></tr>`; }).join("")}</table></div>
-  <p class="small muted">누적은 마지막으로 맞은 뒤 '감소 시작' 시간이 지나면 초당 감소량만큼 줄어듭니다. 예: 플라스마는 4초 동안 안 맞으면 초당 4씩 줄어듭니다.</p>
-  <p style="margin-top:18px"><a href="#glossary">용어 풀이</a> <span class="small muted">· 치명타 · 임시 장갑 · 화재 등</span></p>`);
 }
 
 // ---------- 부품 ----------
@@ -2507,6 +2604,7 @@ function objTable(rows) {
 // ---------- 제조사·보상 ----------
 function growth() {
   const M = ["ARES","BASALTIC","IMPACT","UNION"];
+  const goodsN = D.goods.filter(g => strip(L(g.name)) && !HANZI.test(strip(L(g.name)))), goodsX = D.goods.filter(g => !goodsN.includes(g));
   const equipNamed = D.equip.some(e => strip(L(e.name))) || D.suits.some(s => strip(L(s.name)));
   const equipHtml = `<div class="grid g-2"><div class="panel scroll"><table class="tbl"><tr><th>장비</th><th>등급</th><th>보정</th></tr>${D.equip.map(e => `<tr><td>${e.icon ? `<img class="cell" src="img/${encodeURIComponent(e.icon)}.webp" alt="" loading="lazy"> ` : ""}${L(e.name) || `<span class="muted">#${e.id}</span>`}</td><td>${esc(e.rarity)}</td><td class="small">${e.mods.map(m => D.modifiers[m] ? L(D.modifiers[m].name) || m : m).join(", ")}</td></tr>`).join("")}</table></div>
     <div class="panel">${D.suits.map(s => `<div class="small" style="padding:6px 0;border-top:1px dashed var(--line)"><b>${L(s.name) || `세트 #${s.id}`}</b> <span class="muted">${esc(s.type)}</span>${s.desc ? `<br>${L(s.desc)}` : ""}<br><span class="muted">${s.sets.map(x => `${x.n}세트: ${modText(x.mod) || "–"}`).join(" / ")}</span></div>`).join("")}</div></div>`;
@@ -2521,20 +2619,21 @@ function growth() {
     <details><summary>기술 노드 ${cm.length}개</summary>${cm.map(x => `<div class="small" style="padding:6px 0;border-top:1px dashed var(--line)">${IMG(x.icon, L(x.name), "ico", 'width="34" height="34" style="float:left;margin-right:8px"')}<b>${L(x.name)}</b> <span class="muted">${x.levels.length}단계 · 단계별 ${x.levels.map(l => l.tp).join("/")}TP</span><br>${L(x.desc)}</div>`).join("")}</details></section>` : ""; })()}
   <section class="panel" style="border-style:dashed"><div class="row"><span style="font:24px var(--display)">스피어</span><span class="pill st-upcoming">미공개</span></div><p class="small muted" style="margin:6px 0 0">평판 테이블·소속 탱크 없음</p></section></div>
 
-  <h2>리그 등급</h2><div class="row">${D.league.map(l => `<span class="pill" style="${l.icon ? "padding-left:3px" : ""}">${IMG(l.icon, "", "ico", 'width="26" height="26"')}${L(l.name) || l.id}${l.sub ? " " + L(l.sub) : ""}</span>`).join("")}</div>
-  <h2>플레이어 레벨</h2><div class="panel scroll"><table class="tbl"><tr>${D.playerLevels.slice(0,25).map(l => `<th class="n">${l.lv}</th>`).join("")}</tr><tr>${D.playerLevels.slice(0,25).map(l => `<td class="n">${num(l.exp)}</td>`).join("")}</tr><tr>${D.playerLevels.slice(25).map(l => `<th class="n">${l.lv}</th>`).join("")}</tr><tr>${D.playerLevels.slice(25).map(l => `<td class="n">${num(l.exp)}</td>`).join("")}</tr></table></div>
+  <h2>리그 등급</h2><ol class="lgs">${D.leagueGrades.map(l => `<li>${IMG(l.icon, "")}${L(l.name)}</li>`).join("")}</ol>
+  <p class="small muted" style="margin-top:10px"><a href="#rules/season">시즌이 바뀌면 트로피가 일부 깎입니다</a></p>
+  <h2>플레이어 레벨</h2><p>최고 ${D.playerLevels.length}레벨. 한 레벨을 올리는 데 경험치가 ${[...new Set(D.playerLevels.map(l => l.exp).filter(Boolean))].map(x => num(x)).join(" · ")}씩 필요합니다.</p>
   <h2>전투 메달 <span class="small muted">${D.medals.length}개</span></h2>
   <div class="filters"><input type="search" id="mq" placeholder="메달 검색" aria-label="메달 검색"><span class="count" id="mcnt"></span></div><div class="panel scroll"><table class="tbl" id="mlist"></table></div>
   <button type="button" class="btn ghost morebtn" id="mmore" hidden></button>
   ${equipNamed ? `<h2>장비와 세트</h2>${equipHtml}` : ""}
-  <h2>소모품</h2><div class="grid g-3">${D.consumables.map(c => `<div class="panel">${IMG(c.icon, L(c.name), "ico lg")}<h3>${L(c.name)}</h3><p class="small">${L(c.desc)}</p><p class="small muted" style="margin:0">전투당 ${costs(c.cost)}${c.module ? " · " + modText(c.module) : ""}</p></div>`).join("")}</div>
-  <h2>속성 상태이상</h2><div class="panel scroll"><table class="tbl"><tr><th>속성</th><th class="n">단계</th><th class="n">최대 누적</th><th class="n">회복 지연(초)</th><th class="n">회복 속도</th><th class="n">디버프 피해 비율</th></tr>${D.elements.map(e => { const tm = TERMBY[ELTERM[e.type]]; return `<tr><td>${tm ? esc(L(tm.name)) : esc(e.type)}</td><td class="n">${e.lv}</td><td class="n">${num(e.max)}</td><td class="n">${num(e.recDelay)}</td><td class="n">${num(e.recSpeed)}</td><td class="n">${num(e.debuff*100)}%</td></tr>`; }).join("")}</table></div>
   <div class="secs">
-  <details class="sec"${NARROW() ? "" : " open"}><summary>상품 <small>${D.goods.length}개</small></summary><div class="body"><div class="panel scroll"><table class="tbl"><tr><th class="n">ID</th><th>이름</th><th>분류</th><th>설명</th></tr>${D.goods.map(g => `<tr><td class="n">${g.id}</td><td>${g.icon ? `<img class="cell" src="img/${encodeURIComponent(g.icon)}.webp" alt="" loading="lazy"> ` : ""}${L(g.name) || "–"}</td><td>${esc(g.sub)}</td><td class="small">${L(g.desc)}</td></tr>`).join("")}</table></div></div></details>
+  <details class="sec"${NARROW() ? "" : " open"}><summary>상품 <small>${goodsN.length}개</small></summary><div class="body"><div class="panel scroll"><table class="tbl"><tr><th>이름</th><th>설명</th></tr>${goodsN.map(g => `<tr><td>${g.icon ? `<img class="cell" src="img/${encodeURIComponent(g.icon)}.webp" alt="" loading="lazy"> ` : ""}${L(g.name)}</td><td class="small">${L(g.desc) || "–"}</td></tr>`).join("")}</table></div></div></details>
   <details class="sec"><summary>개발 데이터</summary><div class="body"><p class="small muted">${DEVNOTE}</p>
     <h3>메달 종류·등급(내부 이름)</h3>
     <div class="panel scroll"><table class="tbl"><tr><th>메달</th><th>종류</th><th>등급</th></tr>${D.medals.map(m => `<tr><td>${L(m.name) || "–"}</td><td>${esc(m.type || "–")}</td><td>${esc(m.grade || "–")}</td></tr>`).join("")}</table></div>
     ${equipNamed ? "" : `<h3>장비와 세트 <span class="small muted">게임 파일에 이름이 없는 표</span></h3>${equipHtml}`}
+    <h3>이름이 없는 소모품 ${D.consumables.length}개</h3><p class="small muted">게임 파일에 그림과 비용만 있고 이름과 효과가 비어 있습니다.</p><div class="row">${D.consumables.map(c => IMG(c.icon, "", "ico", 'width="44" height="44"')).join("")}</div>
+    <h3>이름이 없는 상품 ${goodsX.length}개</h3><p class="small">${goodsX.map(g => `${g.id} (${esc(g.sub)})`).join(", ")}</p>
     <h3>속성 상태이상 행 이름</h3><p class="small">${D.elements.map(e => `${esc(e.id)} (${esc(e.type)})`).join(", ")}</p>
     <h3>미공개 제조사 ‘스피어’</h3><p class="small mono">EManufacturerType::SPHERE</p>
   </div></details>
@@ -2677,6 +2776,9 @@ function find(q0 = "") {
   D.modes.forEach(m => { const n = strip(L(m.name)); if (n) pool.push({k: "모드", n, d: "", h: "#modes"}); });
   (D.medals || []).forEach(m => { const n = strip(L(m.name)); if (n) pool.push({k: "메달", n, d: strip(L(m.desc)), h: "#growth"}); });
   GLOSS.forEach(([k]) => pool.push({k: "용어", n: k, d: glossText(k), h: "#glossary"}));
+  [["피해 계산", "주포 · 능력 피해 계산식, 보너스는 서로 더한다", "damage"], ["피해 보너스 종류", "모든 피해 · 주포 · 능력 · 배치물 · 충돌", "bonus"], ["능력 피해가 있는 탱크", "능력 피해 보너스가 붙는 기술 목록", "tanks"],
+    ["치명타 규칙", "약점과 치명타 확률 · 치명타 저항", "crit"], ["원소 효과", "화염 · 냉기 · 전기 · 플라스마 누적과 화재 · 동결 · 작동 불능", "element"], ["에너지와 부활", "죽어도 에너지는 남는다", "energy"], ["시즌 초기화", "매달 1일 트로피가 깎인다", "season"]]
+    .forEach(([n, d, k]) => pool.push({k: "규칙", n, d, h: "#rules/" + k}));
   // 빈 화면에 보일 예시 검색어: 데이터에 실제로 있는 이름에서 고른다(탱크·부품·칩·용어 하나씩)
   const top = D.tanks.filter(t => t.status === "released").sort((a, b) => b.rarity - a.rarity)[0];
   const gear = Object.values(D.parts).find(p => /LOC_Gear/i.test(p.key || "") && named(p.name));
