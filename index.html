@@ -973,13 +973,33 @@ function more() {
 }
 
 // ---------- AST_KOREA 클랜(비밀번호, 11-30) ----------
-// 자료는 Modal의 클랜 서버(원본 저장소 tankaboom-stats의 tabstats/clan.py)에 있다. 이 공개 파일에는 명단이 없다.
+// 자료는 클랜 서버(원본 저장소 tankaboom-stats의 tabstats/clan.py)에 있다. 이 공개 파일에는 명단이 없다.
 // 비밀번호가 맞으면 서버가 30일짜리 출입증을 주고, 이 기기에 저장한다(비밀번호 자체는 저장하지 않음).
-const CLAN_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8770" : "https://jinavav15000-star--tabstats-clan.us-east.modal.run";
+// 서버 주소는 옮길 때마다 바뀌어 작은 파일에서 읽는다(2027-01-01). 정해 둔 곳의 https 주소만 쓴다.
+const CL_SRV = "https://raw.githubusercontent.com/jinavav15000-star/tankaboom-rank/main/clan-server.json";
+const CL_OK = /^https:\/\/[a-z0-9.-]+\.(trycloudflare\.com|serv00\.net)$/;
+let clUrl = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://127.0.0.1:8770" : "", clAt = 0;
+async function clBase(fresh) {
+  if (!clUrl || (fresh && clUrl.startsWith("https:") && Date.now() - clAt > 30000)) {
+    clAt = Date.now();
+    let u = ""; try { const r = await fetch(CL_SRV + "?t=" + Math.floor(Date.now() / 30000), {cache: "no-store"}); if (r.ok) u = (await r.json()).url; } catch (e) {}
+    if (CL_OK.test(u)) clUrl = u;
+  }
+  if (!clUrl) throw new Error("클랜 서버 주소를 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+  return clUrl;
+}
+// 연결이 안 되면 주소가 바뀌었는지 한 번 다시 보고 새 주소로 다시 부른다
+async function clFetch(path, opt) {
+  const base = await clBase();
+  let r = null; try { r = await fetch(base + path, opt); } catch (e) {}
+  if (!r || (r.status >= 502 && r.status !== 503)) { const b = await clBase(true); if (b !== base) { try { r = await fetch(b + path, opt); } catch (e) { r = null; } } }
+  if (!r) throw new Error("클랜 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+  return r;
+}
 const CL = {tok: (() => { try { return localStorage.getItem("tab-clan-token") || ""; } catch (e) { return ""; } })(), d: null, err: "", loading: false};
 const clSaveTok = t => { CL.tok = t; try { t ? localStorage.setItem("tab-clan-token", t) : localStorage.removeItem("tab-clan-token"); } catch (e) {} };
 async function clCall(path, body) {
-  const r = await fetch(CLAN_API + path, {method: body ? "POST" : "GET", headers: {"Content-Type": "application/json", ...(CL.tok ? {Authorization: "Bearer " + CL.tok} : {})}, body: body ? JSON.stringify(body) : undefined});
+  const r = await clFetch(path, {method: body ? "POST" : "GET", headers: {"Content-Type": "application/json", ...(CL.tok ? {Authorization: "Bearer " + CL.tok} : {})}, body: body ? JSON.stringify(body) : undefined});
   let j = {}; try { j = await r.json(); } catch (e) {}
   if (r.status === 401 && j.auth === false) { clSaveTok(""); CL.d = null; }
   if (!r.ok) throw new Error(j.error || `서버 오류(${r.status})`);
